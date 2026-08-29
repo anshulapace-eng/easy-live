@@ -1,4 +1,4 @@
-<?php extend('layouts/backend_layout1'); ?>
+<?php extend('layouts/backend_layout'); ?>
 
 <?php section('content'); ?>
 
