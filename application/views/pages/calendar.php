@@ -1114,6 +1114,8 @@
         <div class="legend-item"><span style="width: 14px; height: 14px; display: inline-block; background: #bfdbfe; border-radius: 3px;"></span> Past Booking</div>
         <div class="legend-item"><span style="width: 14px; height: 14px; display: inline-block; background: #fca5a5; border-radius: 3px;"></span> Cancelled</div>
         <div class="legend-item"><span style="width: 14px; height: 14px; display: inline-block; background: #a78bfa; border-radius: 3px;"></span> Video Visit</div>
+        <div class="legend-item"><span style="width: 14px; height: 14px; display: inline-block; background: #eff6ff; border-left: 3px solid #3b82f6; border-radius: 2px;"></span> New Patient</div>
+        <div class="legend-item"><span style="width: 14px; height: 14px; display: inline-block; background: #f8fafc; border-left: 3px solid #64748b; border-radius: 2px;"></span> Old Patient</div>
 
         <div class="legend-item"><i class="fa-brands fa-whatsapp legend-icon" style="color: #22c55e;"></i> WhatsApp sent & Patient Confirmed</div>
         <div class="legend-item"><i class="fa-regular fa-clock legend-icon" style="color: #eab308;"></i> WhatsApp sent & Not yet responded</div>
@@ -1290,6 +1292,31 @@
                         <span style="display: inline-block; margin-top: 4px; padding: 2px 8px; background: #e6f4ea; color: #137333; border-radius: 12px; font-size: 10px; font-weight: 600;" class="appointment-status">Confirmed</span>
 
                     </div>
+                    
+                    <!-- Vitals Dropdown Button (Right Corner) -->
+                    <div class="dropdown" style="flex-shrink: 0;">
+                        <button type="button" class="btn shadow-sm" data-bs-toggle="dropdown" aria-expanded="false" style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 6px; padding: 4px 8px; font-size: 11px; font-weight: 700; color: #16a34a; display: flex; align-items: center; gap: 4px;" title="Add Vitals & Check-In">
+                            <i class="fa-solid fa-heart-pulse"></i> Vitals
+                        </button>
+                        
+                        <!-- Dropdown Menu -->
+                        <div class="dropdown-menu dropdown-menu-end shadow p-3" style="width: 220px; border-radius: 12px; border: 1px solid #e2e8f0; z-index: 1050;">
+                            <div style="font-size: 12px; font-weight: 700; color: #0f172a; margin-bottom: 10px;">
+                                Enter Vitals to Check-In
+                            </div>
+                            <div class="mb-2">
+                                <label style="font-size: 10px; font-weight: 600; color: #64748b; margin-bottom: 2px;">Blood Pressure</label>
+                                <input type="text" id="vital-bp" class="form-control form-control-sm" placeholder="e.g. 120/80" style="font-size: 11px; border-radius: 6px;">
+                            </div>
+                            <div class="mb-3">
+                                <label style="font-size: 10px; font-weight: 600; color: #64748b; margin-bottom: 2px;">Weight (kg)</label>
+                                <input type="text" id="vital-weight" class="form-control form-control-sm" placeholder="e.g. 65" style="font-size: 11px; border-radius: 6px;">
+                            </div>
+                            <button type="button" id="save-vitals-btn" class="btn btn-success btn-sm w-100" style="font-weight: 700; font-size: 11px; border-radius: 6px; padding: 6px; background: #16a34a; border: none; display: flex; align-items: center; justify-content: center; gap: 6px;">
+                                <i class="fa-solid fa-circle-check"></i> Save & Check-In
+                            </button>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Date, Time, Location Box -->
@@ -1366,6 +1393,17 @@
                         </span>
                     </div>
                 </div>
+                
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
+                    <span style="font-size: 11px; color: #0f172a; font-weight: 600;">Patient Type</span>
+                    <div style="display: flex; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 1px;">
+                        <span class="patient-type-toggle"
+                            onclick="handleAppointmentAction(this, $('#cancelid').val(), { action: 'toggle_patient_type' })"
+                            style="padding: 1px 6px; border-radius: 4px; font-size: 9px; font-weight: 700; display: flex; align-items: center; gap: 4px; cursor: pointer;">
+                            -
+                        </span>
+                    </div>
+                </div>
 
                 
 
@@ -1413,7 +1451,7 @@
                             Actions
                         </button>
                         <ul class="dropdown-menu shadow-sm" aria-labelledby="appointmentActionsDropdown" style="font-size: 11px; min-width: 110px;">
-                            <li><a class="dropdown-item text-success fw-bold action-check-status" href="#" data-check-type="1" style="padding: 4px 10px;"><i class="fa-solid fa-circle-check me-1"></i> Check In</a></li>
+                            <li><a class="dropdown-item text-success fw-bold action-check-status checkin-status" href="#" data-check-type="1" style="padding: 4px 10px;"><i class="fa-solid fa-circle-check me-1"></i> Check In</a></li>
                             <li><a class="dropdown-item text-primary fw-bold action-check-status checkout-status" href="#" data-check-type="0" style="padding: 4px 10px;"><i class="fa-solid fa-circle-right me-1"></i> Check Out</a></li>
                             <li>
                                 <hr class="dropdown-divider my-1">
@@ -1702,6 +1740,59 @@ $(document).on('click', '#scroll-right-btn', function() {
                 }
             });
         });
+        
+         $(document).on('click', '#save-vitals-btn', function(e) {
+            e.preventDefault();
+            
+            const appointmentId = $('#cancelid').val();
+            const startDatetime = $('#modal-start-datetime').val();
+            const endDatetime = $('#modal-end-datetime').val();
+            const bp = $('#vital-bp').val().trim();
+            const weight = $('#vital-weight').val().trim();
+
+            if (!bp && !weight) {
+                alert("Please enter BP or Weight to Check-In.");
+                return;
+            }
+
+            const $btn = $(this);
+            const originalText = $btn.html();
+            
+            $.ajax({
+                url: "<?= site_url('calendar/update_check_status') ?>",
+                type: "POST",
+                dataType: "json",
+                data: {
+                    appointment_id: appointmentId,
+                    start_datetime: startDatetime,
+                    end_datetime: endDatetime,
+                    check_type: 1,
+                    bp: bp,        
+                    weight: weight,
+                    csrf_token: vars('csrf_token')
+                },
+                beforeSend: function() {
+                    $btn.html('<i class="fa-solid fa-spinner fa-spin"></i> Saving...').prop('disabled', true);
+                },
+                success: function(response) {
+                    $btn.html(originalText).prop('disabled', false);
+                    if (response.success) {
+                        $('.dropdown-toggle').dropdown('hide');
+                        $('#appointment-details-modal').modal('hide');
+                        
+                        showToast("Vitals saved & Checked-In successfully.");
+                        refreshCalendar();
+                    } else {
+                        alert(response.message || "Something went wrong.");
+                    }
+                },
+                error: function() {
+                    $btn.html(originalText).prop('disabled', false);
+                    alert("Server connection error.");
+                }
+            });
+        });
+
 
 
         $(document).on('click', '.action-check-status', function(e) {
@@ -1769,6 +1860,17 @@ $(document).on('click', '#scroll-right-btn', function() {
             let currentText = $el.text().trim();
             postData.is_whatsapp_sent = (currentText.startsWith('No') || currentText === "-") ? '1' : '0';
             successMsg = postData.is_whatsapp_sent === '1' ? "WhatsApp marked as sent." : "WhatsApp marked as not sent.";
+        }
+         if (actionData.action === 'toggle_patient_type') {
+            let currentText = $el.text().trim();
+            if (currentText.startsWith('New')) {
+                postData.patient_type = 'Old';
+            } else if (currentText.startsWith('Old')) {
+                postData.patient_type = 'New';
+            } else {
+                postData.patient_type = 'Old'; 
+            }
+            successMsg = "Patient Type manually set to " + postData.patient_type;
         }
         if (actionData.appointment_type) {
             postData.appointment_type = actionData.appointment_type;
@@ -1863,6 +1965,28 @@ $(document).on('click', '#scroll-right-btn', function() {
                             $video.find('.type-indicator').replaceWith('<div style="width: 12px; height: 12px; border: 1.5px solid #cbd5e1; border-radius: 50%;" class="type-indicator"></div>');
                         }
                     }
+                    
+                    if (postData.patient_type) {
+                    let newType = postData.patient_type;
+                    let badgeClass = newType.toLowerCase();
+                    
+                    // Button ka color change
+                    if (badgeClass === 'old') {
+                        $el.css({'background': '#f1f5f9', 'color': '#475569'})
+                           .html('Old <i class="fa-solid fa-clock-rotate-left" style="font-size: 9px;"></i>');
+                    } else {
+                        $el.css({'background': '#dbeafe', 'color': '#1e40af'})
+                           .html('New <i class="fa-solid fa-star" style="font-size: 9px;"></i>');
+                    }
+
+                    // Upar Chakra badge ka real-time update
+                    let badgeHtml = `
+                        <span class="chakra-badge-wrapper ${badgeClass}" style="margin-left: 0;">
+                            <span class="chakra-badge-text ${badgeClass}">${newType}</span>
+                        </span>
+                    `;
+                    $('#appointment-details-modal').find('.patient-badge-container').html(badgeHtml);
+                }
 
                     if (postData.is_unavailability === '0') {
                         $el.removeClass('blocked-slot')
@@ -2268,6 +2392,16 @@ $(document).on('click', '#scroll-right-btn', function() {
             } else {
                 $(".checkout-status").prop('disabled', false).removeClass('disabled');
             }
+            
+            if (appointment.check_type != null) {
+                $(".checkin-status")
+                    .addClass('disabled')
+                    .css({ 'pointer-events': 'none', 'opacity': '0.5' });
+            } else {
+                $(".checkin-status")
+                    .removeClass('disabled')
+                    .css({ 'pointer-events': 'auto', 'opacity': '1' });
+            }
 
             const formattedStartDate = startDate.toLocaleDateString('en-US', {
                 weekday: 'short',
@@ -2298,14 +2432,17 @@ $(document).on('click', '#scroll-right-btn', function() {
             const $modal = $('#appointment-details-modal');
 
             $modal.find('.customer-avatar').text(customerInitials);
-            let patientType = appointment.patient_type || 'New';
-            let badgeClass = patientType.toLowerCase();
-
-            let badgeHtml = `
-                <span class="chakra-badge-wrapper ${badgeClass}" style="margin-left: 0;">
-                    <span class="chakra-badge-text ${badgeClass}">${patientType}</span>
-                </span>
-            `;
+            let patientType = appointment.patient_type || '';
+            let badgeHtml = '';
+            
+            if (patientType !== '') {
+                let badgeClass = patientType.toLowerCase();
+                badgeHtml = `
+                    <span class="chakra-badge-wrapper ${badgeClass}" style="margin-left: 0;">
+                        <span class="chakra-badge-text ${badgeClass}">${patientType}</span>
+                    </span>
+                `;
+            }
             $modal.find('.customer-name').text(customerName);
             $modal.find('.patient-badge-container').html(badgeHtml);
             $modal.find('#cancelid').val(appointment.id);
@@ -2340,6 +2477,20 @@ $(document).on('click', '#scroll-right-btn', function() {
                 Location: Dr. Sahu's Clinic, E 339, GK1, New Delhi
                 Map location : https://maps.app.goo.gl/Z7oFhN7qNqTSPofV9`;
             }
+            
+            const $patientTypeSpan =$modal.find('.patient-type-toggle');
+            if (patientType.toLowerCase() === 'old') {
+                $patientTypeSpan.css({'background': '#f1f5f9', 'color': '#475569'})
+                                .html('Old <i class="fa-solid fa-clock-rotate-left" style="font-size: 9px;"></i>');
+            } else if (patientType.toLowerCase() === 'new') {
+                $patientTypeSpan.css({'background': '#dbeafe', 'color': '#1e40af'})
+                                .html('New <i class="fa-solid fa-star" style="font-size: 9px;"></i>');
+            } else {
+                // Agar DB me kuch nahi hai to button neutral rahega
+                $patientTypeSpan.css({'background': '#f8fafc', 'color': '#94a3b8', 'border': '1px dashed #cbd5e1'})
+                                .html('Set Type <i class="fa-solid fa-plus" style="font-size: 9px;"></i>');
+            }
+            
             let encodedMessage = encodeURIComponent(whatsappMessage);
             // $modal.find('.btn-send-whatsapp').attr('href', `https://wa.me/${cleanPhone}?text=${encodedMessage}`);
             $modal.find('.btn-send-whatsapp').attr('href', `https://wa.me/${cleanPhone}`);
@@ -2359,6 +2510,8 @@ $(document).on('click', '#scroll-right-btn', function() {
             <b>Time:</b> ${formattedStartTime} <span style="color: #94a3b8;">...</span>`;
 
             $modal.find('.message-text').html(visibleMessage);
+            $modal.find('#vital-bp').val(appointment.bp || '');
+            $modal.find('#vital-weight').val(appointment.weight || '');
 
             $modal.find('.copy-msg-btn').off('click').on('click', function() {
                 navigator.clipboard.writeText(whatsappMessage).then(() => {
@@ -2803,6 +2956,16 @@ $(document).on('click', '#scroll-right-btn', function() {
             if (isSelfBooked && !isCanceled) {
                 // Online booking ke liye ek alag aakarshak background color (jaise halka orange/peach ya custom blue tint)
                 customStyle = 'background-color: #ecfdf5; border-left: 3px solid #f43f5e;';
+            }
+            
+            let patientType = data.patient_type || '';
+            
+            if (!isCanceled && patientType !== '') {
+                if (patientType.toLowerCase() === 'new') {
+                    customStyle = 'background-color: #eff6ff; border-left: 3px solid #3b82f6;'; // Light Blue
+                } else if (patientType.toLowerCase() === 'old') {
+                    customStyle = 'background-color: #f8fafc; border-left: 3px solid #64748b;'; // Light Gray
+                }
             }
 
             let rightIcons = '';
