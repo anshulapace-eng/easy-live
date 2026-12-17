@@ -1122,7 +1122,8 @@
         <div class="legend-item"><i class="fa-solid fa-circle-exclamation legend-icon" style="color: #ef4444;"></i> WhatsApp not sent</div>
         <div class="legend-item"><i class="fa-solid fa-ban legend-icon" style="color: #64748b;"></i> Blocked by office (Unavailable)</div>
         <div class="legend-item"><i class="fa-regular fa-square legend-icon" style="color: #cbd5e1;"></i> Vacant Slot (Available)</div>
-        <div class="legend-item"><i class="fa-solid fa-star legend-icon" style="color: #f59e0b;"></i> Old booking > 2 weeks</div>
+        <!--<div class="legend-item"><i class="fa-solid fa-star legend-icon" style="color: #f59e0b;"></i> Old booking > 2 weeks</div>-->
+        <div class="legend-item"><i class="fa-solid fa-star legend-icon" style="color: #f59e0b;"></i> Advance booking &ge; 2 weeks</div>
         <div class="legend-item"><i class="fa-solid fa-star" style="color: #ea580c;"></i> Festival / high-demand day</div>
 
     </div>
@@ -3018,8 +3019,8 @@ $(document).on('click', '#scroll-right-btn', function() {
             if (data.meeting_link && aptType !== 'video' && aptType !== 'video_call') {
                 rightIcons += `<i class="fa-solid fa-video" style="color: #6366f1; font-size: 11px;" title="Meeting Link"></i>`;
             }
-            if (data.star) rightIcons += `<i class="fa-solid fa-star" style="color: #f59e0b; font-size: 11px;" title="Old Booking"></i>`;
-            if (data.blocked) rightIcons += `<i class="fa-solid fa-circle-minus" style="color: #ef4444; font-size: 11px;"></i>`;
+            // if (data.star) rightIcons += `<i class="fa-solid fa-star" style="color: #f59e0b; font-size: 11px;" title="Old Booking"></i>` old star code;
+            // if (data.blocked) rightIcons += `<i class="fa-solid fa-circle-minus" style="color: #ef4444; font-size: 11px;"></i>` old star code;
 
             // if (data.start_datetime) {
             //     const appointmentDate = new Date(data.start_datetime.replace(' ', 'T'));
@@ -3033,7 +3034,7 @@ $(document).on('click', '#scroll-right-btn', function() {
             //     }
             // }
             
-            // if (data.start_datetime && !isCanceled) {
+            // if (data.start_datetime && !isCanceled) old start code {
             //     const appointmentDate = new Date(data.start_datetime.replace(' ', 'T'));
                 
             //     // Appointment kis din book hui thi (create_datetime)
@@ -3053,21 +3054,42 @@ $(document).on('click', '#scroll-right-btn', function() {
             //     }
             // }
             
+            // if (data.start_datetime && !isCanceled) {
+            //     const appointmentDate = new Date(data.start_datetime.replace(' ', 'T'));
+            //     const currentDate = new Date();
+
+            //     // Aaj ki date se appointment kitne din aage hai (Future check)
+            //     const diffTimeFuture = appointmentDate.getTime() - currentDate.getTime();
+            //     const diffDaysFuture = diffTimeFuture / (1000 * 60 * 60 * 24);
+
+            //     // Purani booking check (Past check) - agar 14 din nikal chuke hain
+            //     const diffTimePast = currentDate.getTime() - appointmentDate.getTime();
+            //     const diffDaysPast = diffTimePast / (1000 * 60 * 60 * 24);
+
+            //     // Agar appointment aaj se 14 din baad ka hai (Advance) YA 14 din purana ho chuka hai (Old)
+            //     if (diffDaysFuture >= 14 || diffDaysPast >= 14 || data.star) {
+            //         rightIcons += ` <i class="fa-solid fa-star" style="color: #f59e0b; font-size: 11px;" title="Advance/Old Booking > 2 weeks"></i>`;
+            //     }
+            // }
+            
+            if (data.blocked) {
+                rightIcons += `<i class="fa-solid fa-circle-minus" style="color: #ef4444; font-size: 11px;"></i>`;
+            }
+            
+            // Advance booking >= 2 weeks (14 days) star logic
             if (data.start_datetime && !isCanceled) {
                 const appointmentDate = new Date(data.start_datetime.replace(' ', 'T'));
-                const currentDate = new Date();
-
-                // Aaj ki date se appointment kitne din aage hai (Future check)
-                const diffTimeFuture = appointmentDate.getTime() - currentDate.getTime();
-                const diffDaysFuture = diffTimeFuture / (1000 * 60 * 60 * 24);
-
-                // Purani booking check (Past check) - agar 14 din nikal chuke hain
-                const diffTimePast = currentDate.getTime() - appointmentDate.getTime();
-                const diffDaysPast = diffTimePast / (1000 * 60 * 60 * 24);
-
-                // Agar appointment aaj se 14 din baad ka hai (Advance) YA 14 din purana ho chuka hai (Old)
-                if (diffDaysFuture >= 14 || diffDaysPast >= 14 || data.star) {
-                    rightIcons += ` <i class="fa-solid fa-star" style="color: #f59e0b; font-size: 11px;" title="Advance/Old Booking > 2 weeks"></i>`;
+                const bookedDate = data.create_datetime
+                    ? new Date(data.create_datetime.replace(' ', 'T'))
+                    : new Date();
+            
+                appointmentDate.setHours(0, 0, 0, 0);
+                bookedDate.setHours(0, 0, 0, 0);
+            
+                const diffDays = Math.round((appointmentDate.getTime() - bookedDate.getTime()) / (1000 * 60 * 60 * 24));
+            
+                if (diffDays >= 14 || data.star) {
+                    rightIcons += ` <i class="fa-solid fa-star" style="color: #f59e0b; font-size: 11px;" title="Advance booking >= 2 weeks"></i>`;
                 }
             }
 
@@ -3303,6 +3325,70 @@ $(document).on('click', '#scroll-right-btn', function() {
             e.preventDefault();
             showAddNewEventDialog(new Date());
         });
+        
+        /* =========================================================
+           MULTI-DEVICE REAL-TIME AUTO-SYNC (5-SECOND LIGHTWEIGHT POLL)
+           ========================================================= */
+        // let currentDbVersion = null;
+        // let isDraggingCard = false;
+        // let isCheckingUpdates = false;
+
+        // $(document).on('dragstart', '.apt-card', function() { isDraggingCard = true; });
+        // $(document).on('dragend', '.apt-card', function() { isDraggingCard = false; });
+
+        // function syncCalendarSilently() {
+        //     const $grid = $('.diary-grid-container');
+        //     const prevScrollTop = $grid.scrollTop();
+        //     const prevScrollLeft = $grid.scrollLeft();
+
+        //     loadCalendarData().done(function() {
+        //         window.renderCalendar();
+        //         $grid.scrollTop(prevScrollTop).scrollLeft(prevScrollLeft);
+        //     });
+        // }
+
+        // function checkDatabaseUpdates() {
+        //     // Tab hidden ho, modal open ho, ya drag chal raha ho to skip karein
+        //     if (document.hidden || isDraggingCard || isCheckingUpdates || $('.modal.show').length > 0) {
+        //         return;
+        //     }
+
+        //     isCheckingUpdates = true;
+
+        //     $.ajax({
+        //         url: "<?= site_url('calendar/check_updates'); ?>",
+        //         type: 'GET',
+        //         dataType: 'json',
+        //         cache: false,
+        //         timeout: 8000
+        //     }).done(function(res) {
+        //         if (!res || !res.version) return;
+
+        //         if (currentDbVersion === null) {
+        //             currentDbVersion = res.version;
+        //             return;
+        //         }
+
+        //         // Database me koi bhi change aaya ho to hi calendar reload karein
+        //         if (res.version !== currentDbVersion) {
+        //             currentDbVersion = res.version;
+        //             syncCalendarSilently();
+        //         }
+        //     }).always(function() {
+        //         isCheckingUpdates = false;
+        //     });
+        // }
+
+        // // Initial version capture + har 5 second me lightweight check
+        // checkDatabaseUpdates();
+        // setInterval(checkDatabaseUpdates, 10000);
+
+        // // Staff doosre tab/window se wapas aate hi turant sync
+        // document.addEventListener('visibilitychange', function() {
+        //     if (!document.hidden) {
+        //         checkDatabaseUpdates();
+        //     }
+        // });
 
         window.refreshCalendar();
     });

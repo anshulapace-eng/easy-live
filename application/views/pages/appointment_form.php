@@ -35,38 +35,64 @@
         #customer_search_results { position: absolute; width: 100%; max-height: 180px; overflow-y: auto; z-index: 1000; background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); display: none; top: 100%; left: 0; }
         .customer-item { padding: 10px 15px; cursor: pointer; border-bottom: 1px solid #f1f5f9; font-size: 13.5px; }
         .customer-item:hover { background-color: #f8fafc; }
-        
-        .radio-options-wrapper { 
-    display: flex; 
-    gap: 10px; 
-}
-.custom-radio-card { 
-    flex: 1; 
-    border: 1.5px solid #cbd5e1; 
-    border-radius: 8px; 
-    padding: 6px 12px; /* Padding kam kar di hai */
-    cursor: pointer; 
-    transition: all 0.2s; 
-    background: #f8fafc; 
-    text-align: center; 
-}
-.custom-radio-card:hover { 
-    border-color: #94a3b8; 
-}
-.form-check-input:checked + .custom-radio-card { 
-    border-color: #0052cc; 
-    background: #eff6ff; 
-    box-shadow: 0 0 0 3px rgba(0, 82, 204, 0.1); 
-}
-/* Icon aur text ka size chota karne ke liye */
-.custom-radio-card i { 
-    font-size: 1rem !important; 
-    margin-bottom: 2px !important; 
-}
-.custom-radio-card span { 
-    font-size: 0.8rem !important; 
-}
-        
+
+        .radio-options-wrapper {
+            display: flex;
+            gap: 10px;
+        }
+        .custom-radio-card {
+            flex: 1;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 6px 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #f8fafc;
+            text-align: center;
+        }
+        .custom-radio-card:hover {
+            border-color: #94a3b8;
+        }
+        .form-check-input:checked + .custom-radio-card {
+            border-color: #0052cc;
+            background: #eff6ff;
+            box-shadow: 0 0 0 3px rgba(0, 82, 204, 0.1);
+        }
+        .custom-radio-card i {
+            font-size: 1rem !important;
+            margin-bottom: 2px !important;
+        }
+        .custom-radio-card span {
+            font-size: 0.8rem !important;
+        }
+
+        .urgent-note {
+            font-size: 12.5px;
+            color: #64748b;
+            line-height: 1.5;
+            margin-top: 8px;
+        }
+        .urgent-note a {
+            color: #0052cc;
+            font-weight: 700;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+        .urgent-note a:hover {
+            text-decoration: underline;
+        }
+
+        .phone-verify-note {
+            font-size: 12px;
+            color: #b45309;
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-radius: 8px;
+            padding: 7px 12px;
+            margin-top: 8px;
+            line-height: 1.4;
+        }
+
         @media (max-width: 768px) { .login-split-card { flex-direction: column; max-width: 460px; margin: 20px; } .login-illustration-side { display: none; } .login-form-side { padding: 30px 20px; max-height: none; } }
     </style>
 </head>
@@ -87,10 +113,14 @@
         <div class="login-form-side">
             <!-- Form Header -->
             <div class="form-header text-center" id="form_header_section">
-                <h3>Book an Appointment</h3>
+                <h4>Appointment Request Page</h4>
                 <div class="badge-tag">
                     <i class="fa-solid fa-calendar-plus"></i> Online Booking
                 </div>
+                <p class="urgent-note mb-0">
+                    For appointments beyond two weeks or urgent visits, contact office at
+                    <a href="tel:+919718438375"><i class="fa-solid fa-phone fa-xs me-1"></i>+91-9718-438-375</a>
+                </p>
             </div>
 
             <!-- Error Alert -->
@@ -106,16 +136,25 @@
                         <div style="width: 50px; height: 50px; background-color: #dcfce7; color: #16a34a; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px auto; font-size: 22px;">
                             <i class="fa-solid fa-check"></i>
                         </div>
-                        
-                        <!-- Choti aur saaf heading -->
-                        <h4 style="font-weight: 700; color: #0f172a; font-size: 20px; margin-bottom: 4px;">Appointment Request Received!</h4>
-                        <p class="text-muted small mb-3">Dr. Sahu Clinic - Appointment Receipt</p>
-                        
+
+                        <h4 style="font-weight: 700; color: #0f172a; font-size: 20px; margin-bottom: 4px;">Dr. Sahu Clinic - Appointment Request Receipt</h4>
+
                         <!-- Professional Info Alert Box -->
-                        <div style="background-color: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; padding: 12px 16px; border-radius: 12px; font-size: 13.5px; line-height: 1.5; text-align: left; margin-bottom: 16px; display: flex; gap: 10px; align-items: flex-start;">
+                        <div style="background-color: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; padding: 12px 16px; border-radius: 12px; font-size: 13.5px; line-height: 1.55; text-align: left; margin-top: 12px; margin-bottom: 16px; display: flex; gap: 10px; align-items: flex-start;">
                             <i class="fa-solid fa-circle-info mt-1" style="font-size: 15px; flex-shrink: 0;"></i>
                             <div>
-                                Your appointment request has been received! The doctor will confirm it shortly. You will receive a confirmation update via WhatsApp once it is approved.
+                                <div class="mb-2">
+                                    Your appointment request has been received! Our office will connect at your given number (<strong id="receipt_phone_display"></strong>). You will receive a confirmation update via WhatsApp.
+                                </div>
+                                <div style="font-size: 12.5px; color: #1e3a8a; border-top: 1px dashed #bfdbfe; padding-top: 6px;">
+                                    If any error in filling your number - send message at
+                                    <a href="https://wa.me/919718438375?text=Hello%2C%20I%20made%20an%20error%20while%20filling%20my%20phone%20number%20in%20the%20appointment%20request."
+                                       target="_blank"
+                                       rel="noopener noreferrer"
+                                       style="color: #15803d; font-weight: 700; text-decoration: none; white-space: nowrap;">
+                                        <i class="fa-brands fa-whatsapp me-1"></i>+91-9718-43-8375
+                                    </a>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -250,8 +289,8 @@
                             </div>
                         </div>
                     </div>
-                    
-                    <!-- NEW: Appointment Type Selection -->
+
+                    <!-- Appointment Type Selection -->
                     <div class="col-12 mt-3">
                         <label class="form-label small fw-bold text-secondary mb-1">Consultation Mode <span class="text-danger">*</span></label>
                         <div class="radio-options-wrapper">
@@ -294,14 +333,26 @@
                         </div>
                     </div>
 
+                    <!-- Additional Notes (Strict Max 15 words / 120 chars) -->
                     <div class="col-12">
-                        <label class="form-label small fw-bold text-secondary mb-1">Additional Notes</label>
-                        <textarea name="note" id="appointment_note" class="form-control" style="padding-left: 16px !important;" rows="2" placeholder="Write any specific requirements..."></textarea>
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label class="form-label small fw-bold text-secondary mb-0" for="appointment_note">Additional Notes:</label>
+                            <small id="note_word_count" class="text-muted" style="font-size: 11.5px;">0 / 15 words</small>
+                        </div>
+                        <textarea name="note" id="appointment_note" class="form-control" maxlength="120" style="padding-left: 16px !important;" rows="2" placeholder="Can write any specific notes, if any (Max 15 words)"></textarea>
+                        <div id="note_limit_error" class="text-danger small fw-semibold mt-1" style="display: none; font-size: 12px;">
+                            <i class="fa-solid fa-circle-exclamation me-1"></i>
+                            <span>You have exceeded the 15-word limit. Please keep your note within 15 words.</span>
+                        </div>
+                        <div class="phone-verify-note">
+                            <i class="fa-solid fa-circle-exclamation me-1"></i>
+                            <strong>*</strong> Make sure you have entered your correct phone number. Office will coordinate with that number.
+                        </div>
                     </div>
 
                     <div class="col-12 mt-2">
                         <button type="submit" class="btn-submit">
-                            <i class="fa-solid fa-check-circle me-2"></i> Confirm Booking
+                            <i class="fa-solid fa-check-circle me-2"></i> Submit Request for Appointment
                         </button>
                     </div>
 
@@ -315,13 +366,14 @@
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 
     <script>
-        let currentDaySlots = []; // Global variable to store fetched slots
+        let currentDaySlots = [];
+        const MAX_NOTE_WORDS = 15;
+        const MAX_NOTE_CHARS = 120;
 
-        // JS Function to render Time Slots based on Appointment Type selection
         function renderTimeSlots() {
             let selectedType = $('input[name="appointment_type"]:checked').val();
             let timeslot = $("#appointment_time");
-            
+
             timeslot.empty();
             timeslot.append('<option value="" selected disabled>Choose time...</option>');
 
@@ -343,7 +395,85 @@
             }
         }
 
+        function formatPhoneForReceipt(phone) {
+            let cleaned = String(phone || '').trim();
+            if (!cleaned) return '+91-xxxxx';
+            if (cleaned.startsWith('+91')) return cleaned;
+            return '+91-' + cleaned;
+        }
+
+        function showNoteLimitError(msg) {
+            $('#note_limit_error span').text(msg);
+            $('#note_limit_error').show();
+            $('#appointment_note').addClass('border-danger');
+        }
+
+        function hideNoteLimitError() {
+            $('#note_limit_error').hide();
+            $('#appointment_note').removeClass('border-danger');
+        }
+
         $(document).ready(function() {
+            // Strict Max 15 Words & Max 120 Chars: Block extra typing on keydown
+            $('#appointment_note').on('keydown', function(e) {
+                const allowedKeys = ['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Tab', 'Home', 'End'];
+                if (allowedKeys.includes(e.key) || e.ctrlKey || e.metaKey) {
+                    return;
+                }
+
+                // Allow replacing selected text
+                if (this.selectionStart !== this.selectionEnd) {
+                    return;
+                }
+
+                const text = $(this).val();
+                const words = text.trim().split(/\s+/).filter(Boolean);
+
+                if (text.length >= MAX_NOTE_CHARS) {
+                    e.preventDefault();
+                    showNoteLimitError('Character limit reached (Max 15 words / 120 characters allowed).');
+                    return;
+                }
+
+                if (words.length >= MAX_NOTE_WORDS) {
+                    if (e.key === ' ' || e.key === 'Enter' || /\s$/.test(text)) {
+                        e.preventDefault();
+                        showNoteLimitError('You have exceeded the 15-word limit. Please keep your note within 15 words.');
+                    }
+                }
+            });
+
+            // Handle paste / mobile input and update counter
+            $('#appointment_note').on('input', function() {
+                let text = $(this).val();
+                let exceeded = false;
+
+                if (text.length > MAX_NOTE_CHARS) {
+                    text = text.substring(0, MAX_NOTE_CHARS);
+                    $(this).val(text);
+                    exceeded = true;
+                }
+
+                let words = text.trim().split(/\s+/).filter(Boolean);
+
+                if (words.length > MAX_NOTE_WORDS) {
+                    $(this).val(words.slice(0, MAX_NOTE_WORDS).join(' '));
+                    words = words.slice(0, MAX_NOTE_WORDS);
+                    exceeded = true;
+                }
+
+                $('#note_word_count')
+                    .text(words.length + ' / ' + MAX_NOTE_WORDS + ' words')
+                    .toggleClass('text-danger fw-semibold', words.length >= MAX_NOTE_WORDS)
+                    .toggleClass('text-muted', words.length < MAX_NOTE_WORDS);
+
+                if (exceeded) {
+                    showNoteLimitError('You have exceeded the 15-word limit. Please keep your note within 15 words.');
+                } else if (words.length < MAX_NOTE_WORDS && text.length < MAX_NOTE_CHARS) {
+                    hideNoteLimitError();
+                }
+            });
+
             $('#new_first_name').on('blur', function() {
                 let patientName = $(this).val().trim();
                 if (patientName.length > 0) {
@@ -452,14 +582,12 @@
                 }
             });
 
-            // Re-render slots if Appointment Type changes
             $('input[name="appointment_type"]').on('change', function() {
-                if(currentDaySlots.length > 0) {
+                if (currentDaySlots.length > 0) {
                     renderTimeSlots();
                 }
             });
 
-            // Date Change
             $("#appointment_date").on('change', function() {
                 let selectdate = $(this).val();
                 let timeslot = $("#appointment_time");
@@ -473,8 +601,8 @@
                     data: { date: selectdate },
                     dataType: 'json',
                     success: function(slots) {
-                        currentDaySlots = slots; // Save to global
-                        renderTimeSlots();       // Render based on selected Type
+                        currentDaySlots = slots;
+                        renderTimeSlots();
                     },
                     error: function() {
                         timeslot.html('<option value="" disabled>Failed to load slots</option>');
@@ -482,7 +610,6 @@
                 });
             });
 
-            // Submit Form
             $('#appointment_main_form').on('submit', function(e) {
                 e.preventDefault();
 
@@ -534,9 +661,9 @@
 
                             let providerName = $('#id_users_provider option:selected').text().trim();
                             let contactName = $('#show_last_name_check').is(':checked') ? $('#last_name_input').val() : patientName;
-                            
                             let modeText = (appointmentType === 'video') ? 'Online (Video Call)' : 'In-Person (Clinic Visit)';
 
+                            $('#receipt_phone_display').text(formatPhoneForReceipt(phone));
                             $('#summary_provider').text(providerName);
                             $('#summary_patient').text(patientName);
                             $('#summary_contact').text(contactName);
@@ -558,7 +685,6 @@
                 });
             });
 
-            // PDF Download
             $('#download_pdf_btn').on('click', function() {
                 let element = document.getElementById('pdf_printable_area');
                 let opt = { margin: 10, filename: 'Appointment_Receipt.pdf', image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2 }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } };
