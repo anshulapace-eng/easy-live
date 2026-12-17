@@ -7,6 +7,8 @@
     <title>Appointment & Contact Form</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- International Telephone Input CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@24.5.0/build/css/intlTelInput.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
         body { background: #f8fafc; min-height: 100vh; display: flex; align-items: center; justify-content: center; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; margin: 0; }
@@ -35,6 +37,45 @@
         #customer_search_results { position: absolute; width: 100%; max-height: 180px; overflow-y: auto; z-index: 1000; background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); display: none; top: 100%; left: 0; }
         .customer-item { padding: 10px 15px; cursor: pointer; border-bottom: 1px solid #f1f5f9; font-size: 13.5px; }
         .customer-item:hover { background-color: #f8fafc; }
+
+        /* International Phone Input Custom Styling */
+        .iti {
+            width: 100%;
+            display: block;
+        }
+        .iti__tel-input {
+            width: 100%;
+            padding-top: 11px !important;
+            padding-bottom: 11px !important;
+            padding-right: 16px !important;
+            font-size: 0.9rem;
+            border-radius: 10px !important;
+            border: 1.5px solid #cbd5e1;
+            background-color: #f8fafc;
+        }
+        .iti__tel-input:focus {
+            border-color: #0052cc;
+            background-color: #ffffff;
+            box-shadow: 0 0 0 4px rgba(0, 82, 204, 0.1);
+            outline: none;
+        }
+        .iti__country-container {
+            padding: 2px;
+        }
+        .iti__selected-country {
+            border-radius: 8px 0 0 8px;
+        }
+        .iti__dropdown-content {
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+            border: 1px solid #e2e8f0;
+            z-index: 1050;
+        }
+        .iti__search-input {
+            padding: 8px 12px;
+            font-size: 0.85rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
 
         .radio-options-wrapper {
             display: flex;
@@ -203,9 +244,12 @@
             <form id="appointment_main_form" action="<?= site_url('home/submit_appointment'); ?>" method="POST">
                 <input type="hidden" name="csrf_token" value="<?= vars('csrf_token'); ?>">
                 <input type="hidden" name="customer_type" id="customer_type" value="new">
+                <!-- Full International Phone Number sent to Backend -->
+                <input type="hidden" name="phone" id="full_international_phone">
 
                 <div class="row g-3">
-                    <!-- Top Tabs -->
+                    <!-- Top Tabs & Existing Customer Search Pane Hidden -->
+                    <!--
                     <div class="col-12">
                         <ul class="nav nav-pills nav-fill p-1 bg-light rounded-3" id="bookingTypeTab" role="tablist">
                             <li class="nav-item" role="presentation">
@@ -221,7 +265,6 @@
                         </ul>
                     </div>
 
-                    <!-- Search Pane -->
                     <div class="col-12 tab-content p-0" id="customerSearchContainer">
                         <div class="tab-pane fade" id="existing-customer-pane" role="tabpanel">
                             <div class="position-relative">
@@ -241,6 +284,7 @@
                             </div>
                         </div>
                     </div>
+                    -->
 
                     <div class="col-md-12 d-none">
                         <select name="id_users_provider" id="id_users_provider" class="form-select" required>
@@ -254,7 +298,7 @@
                         </select>
                     </div>
 
-                    <!-- Existing Customer fields -->
+                    <!-- Patient Details -->
                     <div id="existing_customer_fields_wrapper" class="row g-3 mt-1">
                         <div class="col-md-6">
                             <label class="form-label small fw-bold text-secondary mb-1">Patient Name <span class="text-danger">*</span></label>
@@ -266,9 +310,9 @@
 
                         <div class="col-md-6">
                             <label class="form-label small fw-bold text-secondary mb-1">Phone Number <span class="text-danger">*</span></label>
-                            <div class="input-group">
-                                <span class="input-group-text"><i class="fa-solid fa-phone"></i></span>
-                                <input type="tel" name="phone" id="form_phone" class="form-control" placeholder="9876543210">
+                            <input type="tel" id="form_phone" class="form-control" placeholder="Enter phone number" autocomplete="tel">
+                            <div id="phone_error_msg" class="text-danger small mt-1 fw-semibold" style="display: none; font-size: 11.5px;">
+                                <i class="fa-solid fa-circle-exclamation me-1"></i> Please enter a valid phone number for the selected country.
                             </div>
                         </div>
 
@@ -311,13 +355,13 @@
                         </div>
                     </div>
 
-                    <!-- Calendar Date Picker -->
+                    <!-- Calendar Date Picker: Tomorrow onwards till 2 weeks -->
                     <div class="col-md-6">
                         <label class="form-label small fw-bold text-secondary mb-1">Select Date <span class="text-danger">*</span></label>
                         <div class="input-group">
                             <span class="input-group-text"><i class="fa-solid fa-calendar-days"></i></span>
                             <input type="date" name="appointment_date" id="appointment_date" class="form-control" required
-                                min="<?= date('Y-m-d'); ?>"
+                                min="<?= date('Y-m-d', strtotime('+1 day')); ?>"
                                 max="<?= date('Y-m-d', strtotime('+14 days')); ?>">
                         </div>
                     </div>
@@ -346,7 +390,7 @@
                         </div>
                         <div class="phone-verify-note">
                             <i class="fa-solid fa-circle-exclamation me-1"></i>
-                            <strong>*</strong> Make sure you have entered your correct phone number. Office will coordinate with that number.
+                            <strong>*</strong> Make sure you have entered your correct phone number with country code. Office will coordinate with that number.
                         </div>
                     </div>
 
@@ -364,9 +408,12 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <!-- International Telephone Input JS (Bundled with Utils for reliable validation) -->
+    <script src="https://cdn.jsdelivr.net/npm/intl-tel-input@24.5.0/build/js/intlTelInputWithUtils.min.js"></script>
 
     <script>
         let currentDaySlots = [];
+        let iti = null;
         const MAX_NOTE_WORDS = 15;
         const MAX_NOTE_CHARS = 120;
 
@@ -377,29 +424,32 @@
             timeslot.empty();
             timeslot.append('<option value="" selected disabled>Choose time...</option>');
 
-            if (currentDaySlots.length === 0) return;
+            if (currentDaySlots.length === 0) {
+                timeslot.append('<option value="" disabled>No slots available for this date</option>');
+                return;
+            }
 
-            let filteredSlots = currentDaySlots.filter(s => s.type === selectedType);
+            let filteredSlots = currentDaySlots.filter(s => {
+                if (s.status === 'break') {
+                    let breakType = (s.start < '10:00') ? 'video' : 'in-clinic';
+                    return breakType === selectedType;
+                }
+                return s.type === selectedType;
+            });
 
             if (filteredSlots.length > 0) {
                 filteredSlots.forEach(function(slot) {
                     let disabledAttr = slot.available ? '' : 'disabled class="text-muted bg-light"';
+                    let displayLabel = slot.status === 'break' ? `${slot.label}` : slot.label;
                     timeslot.append(`
                         <option value="${slot.start}" ${disabledAttr}>
-                            ${slot.label}
+                            ${displayLabel}
                         </option>
                     `);
                 });
             } else {
                 timeslot.append('<option value="" disabled>No slots available for this mode</option>');
             }
-        }
-
-        function formatPhoneForReceipt(phone) {
-            let cleaned = String(phone || '').trim();
-            if (!cleaned) return '+91-xxxxx';
-            if (cleaned.startsWith('+91')) return cleaned;
-            return '+91-' + cleaned;
         }
 
         function showNoteLimitError(msg) {
@@ -413,15 +463,73 @@
             $('#appointment_note').removeClass('border-danger');
         }
 
+        function isPhoneNumberValid() {
+            const rawDigits = $('#form_phone').val().replace(/\D/g, '');
+            if (rawDigits.length < 6) {
+                return false;
+            }
+            if (!iti) {
+                return true;
+            }
+            try {
+                if (typeof iti.isValidNumber === 'function') {
+                    const valid = iti.isValidNumber();
+                    if (valid === true) {
+                        return true;
+                    }
+                    // Allow minor formatting/test numbers if error is only "too short" not triggered, i.e., length 7-15
+                    if (typeof iti.getValidationError === 'function') {
+                        const errCode = iti.getValidationError();
+                        // intlTelInput error codes: 0 = IS_POSSIBLE, 1 = INVALID_COUNTRY_CODE, 2 = TOO_SHORT, 3 = TOO_LONG, 4 = NOT_A_NUMBER
+                        if (errCode === 0) {
+                            return true;
+                        }
+                    }
+                    return rawDigits.length >= 7 && rawDigits.length <= 15;
+                }
+            } catch (err) {
+                return rawDigits.length >= 7 && rawDigits.length <= 15;
+            }
+            return rawDigits.length >= 7 && rawDigits.length <= 15;
+        }
+
+
+        function getFormattedInternationalPhone() {
+            const rawPhone = $('#form_phone').val().trim();
+            if (!iti) {
+                return rawPhone;
+            }
+            let fullNumber = iti.getNumber();
+            if (fullNumber && fullNumber.startsWith('+')) {
+                return fullNumber;
+            }
+            const countryData = iti.getSelectedCountryData();
+            const dialCode = countryData && countryData.dialCode ? countryData.dialCode : '91';
+            const cleanDigits = rawPhone.replace(/\D/g, '');
+            return '+' + dialCode + cleanDigits;
+        }
+
         $(document).ready(function() {
-            // Strict Max 15 Words & Max 120 Chars: Block extra typing on keydown
+            // Initialize International Phone Input (utils already bundled)
+            const phoneInput = document.querySelector("#form_phone");
+            iti = window.intlTelInput(phoneInput, {
+                initialCountry: "in",
+                separateDialCode: true,
+                countrySearch: true,
+                autoPlaceholder: "polite",
+            });
+
+            $('#form_phone').on('input countrychange', function() {
+                $('#phone_error_msg').hide();
+                $(this).removeClass('border-danger');
+            });
+
             $('#appointment_note').on('keydown', function(e) {
                 const allowedKeys = ['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Tab', 'Home', 'End'];
                 if (allowedKeys.includes(e.key) || e.ctrlKey || e.metaKey) {
                     return;
                 }
 
-                // Allow replacing selected text
                 if (this.selectionStart !== this.selectionEnd) {
                     return;
                 }
@@ -443,7 +551,6 @@
                 }
             });
 
-            // Handle paste / mobile input and update counter
             $('#appointment_note').on('input', function() {
                 let text = $(this).val();
                 let exceeded = false;
@@ -495,6 +602,7 @@
                 }
             });
 
+            // --- Existing / New Customer Tab & Search JS (Ready when HTML is uncommented) ---
             $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function(e) {
                 if ($(e.target).attr('id') === 'existing-tab') {
                     $('#customer_type').val('existing');
@@ -515,7 +623,7 @@
             let fetchedCustomers = [];
             $('#customer_phone_search').on('keyup', function() {
                 let query = $(this).val().trim();
-                if (query.length > 1 && query.length <= 10) {
+                if (query.length > 1 && query.length <= 15) {
                     $.ajax({
                         url: '<?= site_url("home/search_customer_ajax"); ?>',
                         type: 'GET',
@@ -556,7 +664,13 @@
 
                     $('#existing_customer_id').val(cust.id);
                     $('#new_first_name').val(firstName).trigger('blur');
-                    $('#form_phone').val(phone);
+
+                    if (iti && phone) {
+                        iti.setNumber(phone);
+                    } else {
+                        $('#form_phone').val(phone);
+                    }
+
                     $('#existing_customer_fields_wrapper').slideDown(200);
                     $('#contact_checkbox_wrapper').show();
 
@@ -581,6 +695,7 @@
                     $('#customer_search_results').hide();
                 }
             });
+            // --- End Existing Customer JS ---
 
             $('input[name="appointment_type"]').on('change', function() {
                 if (currentDaySlots.length > 0) {
@@ -614,7 +729,7 @@
                 e.preventDefault();
 
                 let patientName = $('#new_first_name').val().trim();
-                let phone = $('#form_phone').val().trim();
+                let rawPhone = $('#form_phone').val().trim();
                 let appointmentDate = $('#appointment_date').val().trim();
                 let appointmentTime = $('#appointment_time').val().trim();
                 let provider = $('#id_users_provider').val().trim();
@@ -625,9 +740,13 @@
                 if (!patientName) {
                     errorMessage = "Patient Name field is required.";
                     $('#new_first_name').focus();
-                } else if (!phone) {
+                } else if (!rawPhone) {
                     errorMessage = "Phone Number field is required.";
                     $('#form_phone').focus();
+                } else if (!isPhoneNumberValid()) {
+                    errorMessage = "Please enter a valid phone number for the selected country.";
+                    $('#phone_error_msg').show();
+                    $('#form_phone').addClass('border-danger').focus();
                 } else if (!appointmentDate) {
                     errorMessage = "Appointment Date field is required.";
                     $('#appointment_date').focus();
@@ -648,6 +767,9 @@
                     return;
                 }
 
+                let fullInternationalPhone = getFormattedInternationalPhone();
+                $('#full_international_phone').val(fullInternationalPhone);
+
                 let formData = $(this).serialize();
 
                 $.ajax({
@@ -663,11 +785,11 @@
                             let contactName = $('#show_last_name_check').is(':checked') ? $('#last_name_input').val() : patientName;
                             let modeText = (appointmentType === 'video') ? 'Online (Video Call)' : 'In-Person (Clinic Visit)';
 
-                            $('#receipt_phone_display').text(formatPhoneForReceipt(phone));
+                            $('#receipt_phone_display').text(fullInternationalPhone);
                             $('#summary_provider').text(providerName);
                             $('#summary_patient').text(patientName);
                             $('#summary_contact').text(contactName);
-                            $('#summary_phone').text(phone);
+                            $('#summary_phone').text(fullInternationalPhone);
                             $('#summary_datetime').text(appointmentDate + ' at ' + appointmentTime);
                             $('#summary_mode').text(modeText);
 

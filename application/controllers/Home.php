@@ -11,44 +11,58 @@ class Home extends EA_Controller
 
     public function index()
     {
-        $input_date = $this->input->get('date');
-        $target_date = !empty($input_date) ? $input_date : date('Y-m-d');
+        $min_date = date('Y-m-d', strtotime('+1 day'));
+        $max_date = date('Y-m-d', strtotime('+14 days'));
+
+        $input_date  = $this->input->get('date');
+        $target_date = !empty($input_date) ? $input_date : $min_date;
         $current_day = strtolower(date('l', strtotime($target_date)));
 
-        $working_plan_json = setting('company_working_plan');
-        $working_plan = json_decode($working_plan_json, true);
+        // Fetch Patient Working Plan dynamically from ea_settings (fallback to company_working_plan)
+        $company_plan_json = setting('company_working_plan');
+        $company_plan      = !empty($company_plan_json) ? json_decode($company_plan_json, true) : [];
+
+        $patient_plan_json = setting('patient_working_plan');
+        $patient_schedule  = !empty($patient_plan_json) ? json_decode($patient_plan_json, true) : $company_plan;
 
         $time_slots = [];
 
-        $this->db->where('DATE(start_datetime)', $target_date);
-        $this->db->where_not_in('status', ['Canceled', 'canceled', 'CANCELED']);
-        $existing_appointments = $this->db->get('ea_appointments')->result_array();
-
-        $is_today = ($target_date === date('Y-m-d'));
-        $current_time_hhmm = date('H:i');
+        // Block today, past dates, and dates beyond 2 weeks
+        $is_valid_date_range = ($target_date >= $min_date && $target_date <= $max_date);
 
         if (
-            isset($working_plan[$current_day]) &&
-            is_array($working_plan[$current_day])
+            $is_valid_date_range &&
+            isset($patient_schedule[$current_day]) &&
+            is_array($patient_schedule[$current_day]) &&
+            !empty($patient_schedule[$current_day]['start']) &&
+            !empty($patient_schedule[$current_day]['end'])
         ) {
-            $start_time = '09:00'; 
-            $end_time = $working_plan[$current_day]['end'];
-            $breaks = $working_plan[$current_day]['breaks'] ?? [];
+            $this->db->where('DATE(start_datetime)', $target_date);
+            $this->db->where_not_in('status', ['Canceled', 'canceled', 'CANCELED']);
+            $existing_appointments = $this->db->get('ea_appointments')->result_array();
+
+            $start_time = $patient_schedule[$current_day]['start'];
+            $end_time   = $patient_schedule[$current_day]['end'];
+            $breaks     = !empty($patient_schedule[$current_day]['breaks'])
+                ? $patient_schedule[$current_day]['breaks']
+                : ($company_plan[$current_day]['breaks'] ?? []);
 
             $current_time = strtotime($start_time);
-            $last_time = strtotime($end_time);
+            $last_time    = strtotime($end_time);
 
             while ($current_time < $last_time) {
                 if ($current_time >= strtotime('10:00') && $current_time < strtotime('10:30')) {
                     $current_time = strtotime('10:30');
-                    if ($current_time >= $last_time) break;
+                    if ($current_time >= $last_time) {
+                        break;
+                    }
                     continue;
                 }
 
                 $active_break = null;
                 foreach ($breaks as $break) {
                     $break_start = strtotime($break['start']);
-                    $break_end = strtotime($break['end']);
+                    $break_end   = strtotime($break['end']);
 
                     if ($current_time >= $break_start && $current_time < $break_end) {
                         $active_break = $break;
@@ -57,9 +71,9 @@ class Home extends EA_Controller
                 }
 
                 if ($active_break) {
-                    $next_time = strtotime($active_break['end']);
+                    $next_time  = strtotime($active_break['end']);
                     $slot_start = date('H:i', strtotime($active_break['start']));
-                    $slot_end = date('H:i', strtotime($active_break['end']));
+                    $slot_end   = date('H:i', strtotime($active_break['end']));
 
                     $time_slots[] = [
                         'start'     => $slot_start,
@@ -67,7 +81,7 @@ class Home extends EA_Controller
                         'label'     => $slot_start . ' - ' . $slot_end,
                         'available' => false,
                         'status'    => 'break',
-                        'type'      => 'none'
+                        'type'      => 'none',
                     ];
                 } else {
                     $next_time = strtotime('+15 minutes', $current_time);
@@ -85,21 +99,16 @@ class Home extends EA_Controller
                     }
 
                     $slot_start = date('H:i', $current_time);
-                    $slot_end = date('H:i', $next_time);
+                    $slot_end   = date('H:i', $next_time);
 
                     if ($slot_start === $slot_end) {
                         $current_time = $next_time;
                         continue;
                     }
 
-                    $is_past = false;
-                    if ($is_today && $slot_start <= $current_time_hhmm) {
-                        $is_past = true;
-                    }
-
                     $slot_start_dt = $target_date . ' ' . $slot_start . ':00';
                     $slot_end_dt   = $target_date . ' ' . $slot_end . ':00';
-                    $is_booked = false;
+                    $is_booked     = false;
 
                     foreach ($existing_appointments as $appt) {
                         if ($slot_start_dt < $appt['end_datetime'] && $slot_end_dt > $appt['start_datetime']) {
@@ -108,16 +117,10 @@ class Home extends EA_Controller
                         }
                     }
 
-                    $is_available = (!$is_booked && !$is_past);
-                    $status = 'available';
+                    $is_available = !$is_booked;
+                    $status       = $is_booked ? 'booked' : 'available';
 
-                    if ($is_past) {
-                        $status = 'past';
-                    } elseif ($is_booked) {
-                        $status = 'booked';
-                    }
-
-                    // Define Slot Type ('video' or 'clinic')
+                    // Define Slot Type ('video' or 'in-clinic')
                     $slot_type = ($current_time < strtotime('10:00')) ? 'video' : 'in-clinic';
 
                     $time_slots[] = [
@@ -126,7 +129,7 @@ class Home extends EA_Controller
                         'label'     => $slot_start . ' - ' . $slot_end,
                         'available' => $is_available,
                         'status'    => $status,
-                        'type'      => $slot_type
+                        'type'      => $slot_type,
                     ];
                 }
 
@@ -139,7 +142,7 @@ class Home extends EA_Controller
             exit;
         }
 
-        $data['time_slots'] = $time_slots;
+        $data['time_slots']          = $time_slots;
         $data['available_providers'] = $this->providers_model->get_available_providers();
 
         $this->load->view('pages/appointment_form', $data);
@@ -159,42 +162,55 @@ class Home extends EA_Controller
 
     public function submit_appointment()
     {
-        $customer_type      = request('customer_type');
+        $customer_type        = request('customer_type');
         $existing_customer_id = request('existing_customer_id');
-        $patient_name       = request('first_name');
-        $contact_name       = request('last_name');  
-        $email              = request('email');
-        $phone              = request('phone');
-        $provider_id        = request('id_users_provider');
-        $appointment_date   = request('appointment_date');
-        $appointment_time   = request('appointment_time');
-        $appointment_type   = request('appointment_type'); // Get Appointment Type
-        $note               = request('note');
+        $patient_name         = request('first_name');
+        $contact_name         = request('last_name');
+        $email                = request('email');
+        $phone                = request('phone');
+        $provider_id          = request('id_users_provider');
+        $appointment_date     = request('appointment_date');
+        $appointment_time     = request('appointment_time');
+        $appointment_type     = request('appointment_type');
+        $note                 = request('note');
 
         if (empty($provider_id) || empty($appointment_date) || empty($appointment_time) || empty($phone) || empty($appointment_type)) {
             throw new RuntimeException('Please fill in all required fields.');
         }
 
-        $phonenumbercheck = date('Y-m-d');
-        $after15days = date('Y-m-d', strtotime($phonenumbercheck . ' +15 days'));
+        // Enforce Tomorrow onwards till 2 weeks on backend as well
+        $min_date = date('Y-m-d', strtotime('+1 day'));
+        $max_date = date('Y-m-d', strtotime('+14 days'));
 
-        $this->load->database(); 
-    
+        if ($appointment_date < $min_date || $appointment_date > $max_date) {
+            return $this->output
+                ->set_content_type('application/json')
+                ->set_output(json_encode([
+                    'success' => false,
+                    'message' => 'Appointments can only be booked from tomorrow up to 2 weeks in advance.',
+                ]));
+        }
+
+        $phonenumbercheck = date('Y-m-d');
+        $after15days      = date('Y-m-d', strtotime($phonenumbercheck . ' +15 days'));
+
+        $this->load->database();
+
         $this->db->from('ea_appointments');
         $this->db->join('users', 'users.id = ea_appointments.id_users_customer');
         $this->db->where('users.phone_number', $phone);
         $this->db->where('ea_appointments.start_datetime >=', $phonenumbercheck . ' 00:00:00');
         $this->db->where('ea_appointments.start_datetime <=', $after15days . ' 23:59:59');
         $this->db->where('ea_appointments.is_canceled !=', 1);
-    
+
         $existing_bookings_count = $this->db->count_all_results();
 
         if ($existing_bookings_count >= 2) {
             return $this->output
                 ->set_content_type('application/json')
                 ->set_output(json_encode([
-                    'success' => false, 
-                    'message' => 'Maximum 2 appointments allowed per 15-day period for this phone number.'
+                    'success' => false,
+                    'message' => 'Maximum 2 appointments allowed per 15-day period for this phone number.',
                 ]));
         }
 
@@ -202,7 +218,7 @@ class Home extends EA_Controller
         $this->load->model('appointments_model');
         $this->load->model('services_model');
 
-        $services = $this->services_model->get_available_services();
+        $services   = $this->services_model->get_available_services();
         $service_id = !empty($services) ? $services[0]['id'] : 5;
 
         $customer_data = [
@@ -210,7 +226,7 @@ class Home extends EA_Controller
             'last_name'    => !empty($contact_name) ? $contact_name : $patient_name,
             'email'        => $email,
             'phone_number' => $phone,
-            'notes'        => $note
+            'notes'        => $note,
         ];
 
         $customer_id = $this->customers_model->save($customer_data);
@@ -218,8 +234,8 @@ class Home extends EA_Controller
         if (empty($customer_id)) {
             throw new RuntimeException('Could not process customer data.');
         }
-        
-         if($customer_id){
+
+        if ($customer_id) {
             $this->db->where('id', $customer_id)->update('ea_users', ['created_by' => $customer_id]);
         }
 
@@ -246,7 +262,7 @@ class Home extends EA_Controller
             'notes'             => $note,
             'status'            => 'Booked',
             'appointment_type'  => $appointment_type,
-            'created_by'        => $customer_id
+            'created_by'        => $customer_id,
         ];
 
         $appointment_id = $this->appointments_model->save($appointment_data);
@@ -255,15 +271,15 @@ class Home extends EA_Controller
             return $this->output
                 ->set_content_type('application/json')
                 ->set_output(json_encode([
-                    'success' => true, 
-                    'message' => 'Your appointment has been successfully booked!'
+                    'success' => true,
+                    'message' => 'Your appointment has been successfully booked!',
                 ]));
         } else {
             return $this->output
                 ->set_content_type('application/json')
                 ->set_output(json_encode([
-                    'success' => false, 
-                    'message' => 'Failed to save the appointment.'
+                    'success' => false,
+                    'message' => 'Failed to save the appointment.',
                 ]));
         }
     }

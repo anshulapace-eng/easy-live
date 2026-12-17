@@ -34,10 +34,22 @@
         border-color: #0052cc !important;
     }
 
-    #save-settings,.add-break{
+    #save-settings, .add-break {
         background: #0052cc !important;
         border-color: #0052cc !important;
         color: #ffffff !important;
+    }
+
+    /* Working Plan Tabs Styling */
+    #workingPlanTabs .nav-link {
+        color: #475569;
+        border: 1px solid transparent;
+    }
+
+    #workingPlanTabs .nav-link.active {
+        color: #0052cc;
+        border-color: #dee2e6 #dee2e6 #ffffff;
+        background-color: #ffffff;
     }
 </style>
 
@@ -65,28 +77,65 @@
 
                         <h5 class="mb-3 fw-light"><?= lang('working_plan') ?></h5>
 
-                        <p class="form-text text-muted mb-4">
-                            <?= lang('edit_working_plan_hint') ?>
+                        <p class="form-text text-muted mb-3">
+                            Manage working hours separately for Staff Calendar and Patient Online Booking.
                         </p>
 
-                        <div class="table-responsive">
-                            <table class="working-plan table table-striped">
-                                <thead>
-                                <tr>
-                                    <th><?= lang('day') ?></th>
-                                    <th><?= lang('start') ?></th>
-                                    <th><?= lang('end') ?></th>
-                                </tr>
-                                </thead>
-                                <tbody><!-- Dynamic Content --></tbody>
-                            </table>
-                        </div>
+                        <!-- Tabs: Staff vs Patient Working Plan -->
+                        <ul class="nav nav-tabs mb-3" id="workingPlanTabs" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active fw-semibold" id="staff-plan-tab" data-bs-toggle="tab"
+                                        data-bs-target="#staff-plan-pane" type="button" role="tab">
+                                    <i class="fas fa-user-md me-1"></i> Staff / Calendar Plan
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link fw-semibold" id="patient-plan-tab" data-bs-toggle="tab"
+                                        data-bs-target="#patient-plan-pane" type="button" role="tab">
+                                    <i class="fas fa-hospital-user me-1"></i> Patient Online Booking Plan
+                                </button>
+                            </li>
+                        </ul>
 
-                        <div class="text-end mb-5">
-                            <button class="btn btn-outline-secondary" id="apply-global-working-plan" type="button">
-                                <i class="fas fa-check"></i>
-                                <?= lang('apply_to_all_providers') ?>
-                            </button>
+                        <div class="tab-content mb-5" id="workingPlanTabContent">
+                            <!-- Tab 1: Staff / Calendar Working Plan -->
+                            <div class="tab-pane fade show active" id="staff-plan-pane" role="tabpanel">
+                                <div class="table-responsive">
+                                    <table class="working-plan table table-striped">
+                                        <thead>
+                                        <tr>
+                                            <th><?= lang('day') ?></th>
+                                            <th><?= lang('start') ?></th>
+                                            <th><?= lang('end') ?></th>
+                                        </tr>
+                                        </thead>
+                                        <tbody><!-- Dynamic Content --></tbody>
+                                    </table>
+                                </div>
+
+                                <div class="text-end mt-2">
+                                    <button class="btn btn-outline-secondary" id="apply-global-working-plan" type="button">
+                                        <i class="fas fa-check"></i>
+                                        <?= lang('apply_to_all_providers') ?>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Tab 2: Patient Online Booking Working Plan -->
+                            <div class="tab-pane fade" id="patient-plan-pane" role="tabpanel">
+                                <div class="table-responsive">
+                                    <table class="patient-working-plan table table-striped">
+                                        <thead>
+                                        <tr>
+                                            <th><?= lang('day') ?></th>
+                                            <th><?= lang('start') ?></th>
+                                            <th><?= lang('end') ?></th>
+                                        </tr>
+                                        </thead>
+                                        <tbody><!-- Dynamic Content --></tbody>
+                                    </table>
+                                </div>
+                            </div>
                         </div>
 
                         <h5 class="mb-3 fw-light"><?= lang('breaks') ?></h5>
