@@ -349,6 +349,10 @@ class Calendar extends EA_Controller
                 if (empty($appointment['appointment_type'])) {
                     $appointment['appointment_type'] = 'in-clinic';
                 }
+                
+                if (empty($appointment['patient_type'])) {
+                        $appointment['patient_type'] = 'Old';
+                }
 
                 // Check if the provider has a conflicting appointment at the selected time
                 $exclude_appointment_id = !empty($appointment['id']) ? (int) $appointment['id'] : null;
@@ -1482,6 +1486,59 @@ class Calendar extends EA_Controller
 
     $this->load->view('pages/appointment_logs');
 }
+
+
+/**
+     * Lightweight endpoint for multi-device auto-sync polling.
+     */
+    // public function check_updates(): void
+    // {
+    //     try {
+    //         method('get');
+
+    //         if (cannot('view', PRIV_APPOINTMENTS)) {
+    //             abort(403, 'Forbidden');
+    //         }
+
+    //         $apt = $this->db
+    //             ->select('COUNT(*) AS cnt, MAX(id) AS max_id, MAX(update_datetime) AS last_upd')
+    //             ->get('appointments')
+    //             ->row_array();
+
+    //         $log = $this->db
+    //             ->select('MAX(id) AS max_id')
+    //             ->get('ea_appointment_logs')
+    //             ->row_array();
+
+    //         $blocked = $this->db
+    //             ->select('COUNT(*) AS cnt, MAX(id) AS max_id')
+    //             ->get('blocked_periods')
+    //             ->row_array();
+
+    //         $exc = $this->db
+    //             ->select('COUNT(*) AS cnt, MAX(id) AS max_id')
+    //             ->get('ea_working_plan_exceptions')
+    //             ->row_array();
+
+    //         $version = md5(implode('|', [
+    //             $apt['cnt'] ?? 0,
+    //             $apt['max_id'] ?? 0,
+    //             $apt['last_upd'] ?? '',
+    //             $log['max_id'] ?? 0,
+    //             $blocked['cnt'] ?? 0,
+    //             $blocked['max_id'] ?? 0,
+    //             $exc['cnt'] ?? 0,
+    //             $exc['max_id'] ?? 0,
+    //         ]));
+
+    //         json_response([
+    //             'success' => true,
+    //             'version' => $version,
+    //         ]);
+    //     } catch (Throwable $e) {
+    //         json_exception($e);
+    //     }
+    // }
 
    
 }
