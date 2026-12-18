@@ -39,102 +39,100 @@
         .customer-item:hover { background-color: #f8fafc; }
 
         /* International Phone Input Custom Styling */
-        .iti {
-            width: 100%;
-            display: block;
-        }
-        .iti__tel-input {
-            width: 100%;
-            padding-top: 11px !important;
-            padding-bottom: 11px !important;
-            padding-right: 16px !important;
-            font-size: 0.9rem;
-            border-radius: 10px !important;
-            border: 1.5px solid #cbd5e1;
-            background-color: #f8fafc;
-        }
-        .iti__tel-input:focus {
-            border-color: #0052cc;
-            background-color: #ffffff;
-            box-shadow: 0 0 0 4px rgba(0, 82, 204, 0.1);
-            outline: none;
-        }
-        .iti__country-container {
-            padding: 2px;
-        }
-        .iti__selected-country {
-            border-radius: 8px 0 0 8px;
-        }
-        .iti__dropdown-content {
+        .iti { width: 100%; display: block; }
+        .iti__tel-input { width: 100%; padding-top: 11px !important; padding-bottom: 11px !important; padding-right: 16px !important; font-size: 0.9rem; border-radius: 10px !important; border: 1.5px solid #cbd5e1; background-color: #f8fafc; }
+        .iti__tel-input:focus { border-color: #0052cc; background-color: #ffffff; box-shadow: 0 0 0 4px rgba(0, 82, 204, 0.1); outline: none; }
+        .iti__country-container { padding: 2px; }
+        .iti__selected-country { border-radius: 8px 0 0 8px; }
+        .iti__dropdown-content { border-radius: 10px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12); border: 1px solid #e2e8f0; z-index: 1050; }
+        .iti__search-input { padding: 8px 12px; font-size: 0.85rem; border-bottom: 1px solid #e2e8f0; }
+
+        .radio-options-wrapper { display: flex; gap: 10px; }
+        .custom-radio-card { flex: 1; border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 6px 12px; cursor: pointer; transition: all 0.2s; background: #f8fafc; text-align: center; }
+        .custom-radio-card:hover { border-color: #94a3b8; }
+        .form-check-input:checked + .custom-radio-card { border-color: #0052cc; background: #eff6ff; box-shadow: 0 0 0 3px rgba(0, 82, 204, 0.1); }
+        .custom-radio-card i { font-size: 1rem !important; margin-bottom: 2px !important; }
+        .custom-radio-card span { font-size: 0.8rem !important; }
+
+        /* Urgent Contact Links (WhatsApp + Call) */
+        .urgent-note { font-size: 12.5px; color: #64748b; line-height: 1.6; margin-top: 8px; }
+        .contact-action-group { display: inline-flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 4px; }
+        .contact-pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 50px; font-size: 12px; font-weight: 700; text-decoration: none; transition: all 0.2s; white-space: nowrap; }
+        .contact-pill-whatsapp { background-color: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
+        .contact-pill-whatsapp:hover { background-color: #bbf7d0; color: #166534; }
+        .contact-pill-call { background-color: #eff6ff; color: #0052cc; border: 1px solid #bfdbfe; }
+        .contact-pill-call:hover { background-color: #dbeafe; color: #003d99; }
+
+        /* Top Bar for "Booking for another patient?" */
+        .another-patient-bar {
+            background-color: #f4f7fb;
             border-radius: 10px;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
-            border: 1px solid #e2e8f0;
-            z-index: 1050;
-        }
-        .iti__search-input {
-            padding: 8px 12px;
-            font-size: 0.85rem;
-            border-bottom: 1px solid #e2e8f0;
-        }
-
-        .radio-options-wrapper {
+            padding: 8px 14px;
             display: flex;
+            align-items: center;
+            justify-content: flex-end;
             gap: 10px;
+            transition: background-color 0.2s ease;
         }
-        .custom-radio-card {
-            flex: 1;
-            border: 1.5px solid #cbd5e1;
-            border-radius: 8px;
-            padding: 6px 12px;
-            cursor: pointer;
-            transition: all 0.2s;
-            background: #f8fafc;
-            text-align: center;
+        .another-patient-bar:has(input:checked) {
+            background-color: #eff6ff;
         }
-        .custom-radio-card:hover {
-            border-color: #94a3b8;
-        }
-        .form-check-input:checked + .custom-radio-card {
-            border-color: #0052cc;
-            background: #eff6ff;
-            box-shadow: 0 0 0 3px rgba(0, 82, 204, 0.1);
-        }
-        .custom-radio-card i {
-            font-size: 1rem !important;
-            margin-bottom: 2px !important;
-        }
-        .custom-radio-card span {
-            font-size: 0.8rem !important;
-        }
-
-        .urgent-note {
-            font-size: 12.5px;
-            color: #64748b;
-            line-height: 1.5;
-            margin-top: 8px;
-        }
-        .urgent-note a {
-            color: #0052cc;
+        .another-patient-bar-label {
+            font-size: 13px;
             font-weight: 700;
-            text-decoration: none;
-            white-space: nowrap;
+            color: #0f172a;
+            margin: 0;
+            cursor: pointer;
+            user-select: none;
         }
-        .urgent-note a:hover {
-            text-decoration: underline;
+        .another-patient-info-icon {
+            color: #64748b;
+            font-size: 15px;
+            cursor: pointer;
+            transition: color 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+        }
+        .another-patient-info-icon:hover {
+            color: #0052cc;
+        }
+        .another-patient-bar .form-switch {
+            padding-left: 0;
+            margin: 0;
+            display: inline-flex;
+            align-items: center;
+        }
+        .another-patient-bar .form-check-input {
+            width: 2.5em;
+            height: 1.3em;
+            margin: 0;
+            cursor: pointer;
+            background-color: #b4c0d0;
+            border-color: #b4c0d0;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23fff'/%3e%3c/svg%3e");
+        }
+        .another-patient-bar .form-check-input:checked {
+            background-color: #0052cc;
+            border-color: #0052cc;
+        }
+        .another-patient-bar .form-check-input:focus {
+            box-shadow: 0 0 0 3px rgba(0, 82, 204, 0.15);
+            border-color: #0052cc;
         }
 
-        .phone-verify-note {
-            font-size: 12px;
-            color: #b45309;
-            background: #fffbeb;
-            border: 1px solid #fde68a;
-            border-radius: 8px;
-            padding: 7px 12px;
-            margin-top: 8px;
-            line-height: 1.4;
-        }
+        .phone-verify-note { font-size: 12px; color: #b45309; background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 7px 12px; margin-top: 8px; line-height: 1.4; }
 
-        @media (max-width: 768px) { .login-split-card { flex-direction: column; max-width: 460px; margin: 20px; } .login-illustration-side { display: none; } .login-form-side { padding: 30px 20px; max-height: none; } }
+        /* Responsive PDF / Receipt Styling */
+        .receipt-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 9px 0; border-bottom: 1px solid #e2e8f0; font-size: 13.5px; }
+        .receipt-row:last-child { border-bottom: none; }
+        .receipt-label { color: #64748b; font-weight: 600; white-space: nowrap; }
+        .receipt-value { color: #0f172a; font-weight: 700; text-align: right; word-break: break-word; }
+
+        @media (max-width: 768px) {
+            .login-split-card { flex-direction: column; max-width: 460px; margin: 20px; }
+            .login-illustration-side { display: none; }
+            .login-form-side { padding: 26px 18px; max-height: none; }
+        }
     </style>
 </head>
 
@@ -158,10 +156,21 @@
                 <div class="badge-tag">
                     <i class="fa-solid fa-calendar-plus"></i> Online Booking
                 </div>
-                <p class="urgent-note mb-0">
+                <div class="urgent-note mb-0">
                     For appointments beyond two weeks or urgent visits, contact office at
-                    <a href="tel:+919718438375"><i class="fa-solid fa-phone fa-xs me-1"></i>+91-9718-438-375</a>
-                </p>
+                    <strong class="text-dark">+91-9718-438-375</strong>
+                    <div class="contact-action-group">
+                        <a href="https://wa.me/919718438375?text=Hello%2C%20I%20would%20like%20to%20inquire%20about%20an%20appointment."
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="contact-pill contact-pill-whatsapp">
+                            <i class="fa-brands fa-whatsapp"></i> WhatsApp
+                        </a>
+                        <a href="tel:+919718438375" class="contact-pill contact-pill-call">
+                            <i class="fa-solid fa-phone fa-xs"></i> Call
+                        </a>
+                    </div>
+                </div>
             </div>
 
             <!-- Error Alert -->
@@ -172,28 +181,33 @@
 
             <!-- Success Summary Card -->
             <div id="appointment_success_summary" style="display: none;">
-                <div id="pdf_printable_area">
+                <div id="pdf_printable_area" style="background: #ffffff; padding: 12px; border-radius: 12px;">
                     <div class="text-center mb-3">
                         <div style="width: 50px; height: 50px; background-color: #dcfce7; color: #16a34a; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px auto; font-size: 22px;">
                             <i class="fa-solid fa-check"></i>
                         </div>
 
-                        <h4 style="font-weight: 700; color: #0f172a; font-size: 20px; margin-bottom: 4px;">Dr. Sahu Clinic - Appointment Request Receipt</h4>
+                        <h4 style="font-weight: 700; color: #0f172a; font-size: 19px; margin-bottom: 4px;">Dr. Sahu Clinic - Appointment Request Receipt</h4>
 
                         <!-- Professional Info Alert Box -->
-                        <div style="background-color: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; padding: 12px 16px; border-radius: 12px; font-size: 13.5px; line-height: 1.55; text-align: left; margin-top: 12px; margin-bottom: 16px; display: flex; gap: 10px; align-items: flex-start;">
+                        <div style="background-color: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; padding: 12px 14px; border-radius: 12px; font-size: 13px; line-height: 1.55; text-align: left; margin-top: 12px; margin-bottom: 16px; display: flex; gap: 10px; align-items: flex-start;">
                             <i class="fa-solid fa-circle-info mt-1" style="font-size: 15px; flex-shrink: 0;"></i>
                             <div>
                                 <div class="mb-2">
                                     Your appointment request has been received! Our office will connect at your given number (<strong id="receipt_phone_display"></strong>). You will receive a confirmation update via WhatsApp.
                                 </div>
-                                <div style="font-size: 12.5px; color: #1e3a8a; border-top: 1px dashed #bfdbfe; padding-top: 6px;">
-                                    If any error in filling your number - send message at
+                                <div style="font-size: 12px; color: #1e3a8a; border-top: 1px dashed #bfdbfe; padding-top: 6px;">
+                                    If any error in filling your number - contact at
                                     <a href="https://wa.me/919718438375?text=Hello%2C%20I%20made%20an%20error%20while%20filling%20my%20phone%20number%20in%20the%20appointment%20request."
                                        target="_blank"
                                        rel="noopener noreferrer"
                                        style="color: #15803d; font-weight: 700; text-decoration: none; white-space: nowrap;">
-                                        <i class="fa-brands fa-whatsapp me-1"></i>+91-9718-43-8375
+                                        <i class="fa-brands fa-whatsapp me-1"></i>WhatsApp
+                                    </a>
+                                    or
+                                    <a href="tel:+919718438375"
+                                       style="color: #0052cc; font-weight: 700; text-decoration: none; white-space: nowrap;">
+                                        <i class="fa-solid fa-phone fa-xs me-1"></i>+91-9718-438-375
                                     </a>
                                 </div>
                             </div>
@@ -201,32 +215,30 @@
                     </div>
 
                     <div class="card border-0 shadow-sm bg-light p-3 rounded-4 mb-3">
-                        <ul class="list-unstyled mb-0" style="font-size: 13.5px;">
-                            <li class="d-flex justify-content-between py-2 border-bottom">
-                                <span class="text-muted fw-semibold"><i class="fa-solid fa-user-doctor me-2 text-primary"></i> Doctor:</span>
-                                <strong id="summary_provider" class="text-dark"></strong>
-                            </li>
-                            <li class="d-flex justify-content-between py-2 border-bottom">
-                                <span class="text-muted fw-semibold"><i class="fa-solid fa-user me-2 text-primary"></i> Patient Name:</span>
-                                <strong id="summary_patient" class="text-dark"></strong>
-                            </li>
-                            <li class="d-flex justify-content-between py-2 border-bottom">
-                                <span class="text-muted fw-semibold"><i class="fa-solid fa-user-pen me-2 text-primary"></i> Contact Name:</span>
-                                <strong id="summary_contact" class="text-dark"></strong>
-                            </li>
-                            <li class="d-flex justify-content-between py-2 border-bottom">
-                                <span class="text-muted fw-semibold"><i class="fa-solid fa-phone me-2 text-primary"></i> Phone:</span>
-                                <strong id="summary_phone" class="text-dark"></strong>
-                            </li>
-                            <li class="d-flex justify-content-between py-2 border-bottom">
-                                <span class="text-muted fw-semibold"><i class="fa-solid fa-calendar-days me-2 text-primary"></i> Date & Time:</span>
-                                <strong id="summary_datetime" class="text-dark"></strong>
-                            </li>
-                            <li class="d-flex justify-content-between py-2 border-bottom">
-                                <span class="text-muted fw-semibold"><i class="fa-solid fa-stethoscope me-2 text-primary"></i> Mode:</span>
-                                <strong id="summary_mode" class="text-dark"></strong>
-                            </li>
-                        </ul>
+                        <div class="receipt-row">
+                            <span class="receipt-label"><i class="fa-solid fa-user-doctor me-2 text-primary"></i>Doctor:</span>
+                            <span id="summary_provider" class="receipt-value"></span>
+                        </div>
+                        <div class="receipt-row">
+                            <span class="receipt-label"><i class="fa-solid fa-user me-2 text-primary"></i>Patient Name:</span>
+                            <span id="summary_patient" class="receipt-value"></span>
+                        </div>
+                        <div class="receipt-row">
+                            <span class="receipt-label"><i class="fa-solid fa-user-pen me-2 text-primary"></i>Contact Name:</span>
+                            <span id="summary_contact" class="receipt-value"></span>
+                        </div>
+                        <div class="receipt-row">
+                            <span class="receipt-label"><i class="fa-solid fa-phone me-2 text-primary"></i>Phone:</span>
+                            <span id="summary_phone" class="receipt-value"></span>
+                        </div>
+                        <div class="receipt-row">
+                            <span class="receipt-label"><i class="fa-solid fa-calendar-days me-2 text-primary"></i>Date & Time:</span>
+                            <span id="summary_datetime" class="receipt-value"></span>
+                        </div>
+                        <div class="receipt-row">
+                            <span class="receipt-label"><i class="fa-solid fa-stethoscope me-2 text-primary"></i>Mode:</span>
+                            <span id="summary_mode" class="receipt-value"></span>
+                        </div>
                     </div>
                 </div>
 
@@ -244,7 +256,6 @@
             <form id="appointment_main_form" action="<?= site_url('home/submit_appointment'); ?>" method="POST">
                 <input type="hidden" name="csrf_token" value="<?= vars('csrf_token'); ?>">
                 <input type="hidden" name="customer_type" id="customer_type" value="new">
-                <!-- Full International Phone Number sent to Backend -->
                 <input type="hidden" name="phone" id="full_international_phone">
 
                 <div class="row g-3">
@@ -300,6 +311,25 @@
 
                     <!-- Patient Details -->
                     <div id="existing_customer_fields_wrapper" class="row g-3 mt-1">
+                        <!-- Top Right-Aligned Toggle Bar above Patient Name & Phone Number -->
+                        <div class="col-12">
+                            <div class="another-patient-bar">
+                                <label class="another-patient-bar-label" for="booking_for_another_patient">
+                                    Booking for another patient?
+                                </label>
+                                <span class="another-patient-info-icon"
+                                      data-bs-toggle="tooltip"
+                                      data-bs-placement="top"
+                                      data-bs-trigger="hover focus click"
+                                      title="Only 1 appointment is allowed per phone number in 2 weeks. Turn this ON if you are using the same number to book for a 2nd patient (max 2 patients in 2 weeks).">
+                                    <i class="fa-solid fa-circle-info"></i>
+                                </span>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" role="switch" name="booking_for_another_patient" value="1" id="booking_for_another_patient">
+                                </div>
+                            </div>
+                        </div>
+
                         <div class="col-md-6">
                             <label class="form-label small fw-bold text-secondary mb-1">Patient Name <span class="text-danger">*</span></label>
                             <div class="input-group">
@@ -316,7 +346,8 @@
                             </div>
                         </div>
 
-                        <div class="col-12" id="contact_checkbox_wrapper" style="display: none;">
+                        <!-- Checkbox 1: Main Contact Person (Shows on Patient Name blur, same as original) -->
+                        <div class="col-12 mt-2" id="contact_checkbox_wrapper" style="display: none;">
                             <div class="form-check">
                                 <input class="form-check-input" type="checkbox" id="show_last_name_check">
                                 <label class="form-check-label small text-secondary fw-semibold" for="show_last_name_check">
@@ -326,7 +357,7 @@
                         </div>
 
                         <div class="col-12" id="last_name_wrapper" style="display: none;">
-                            <label class="form-label small fw-bold text-secondary mb-1">Contact Name</label>
+                            <label class="form-label small fw-bold text-secondary mb-1">Contact Name <span class="text-danger">*</span></label>
                             <div class="input-group">
                                 <span class="input-group-text"><i class="fa-solid fa-user-pen"></i></span>
                                 <input type="text" name="last_name" id="last_name_input" class="form-control" placeholder="Enter contact name">
@@ -477,10 +508,8 @@
                     if (valid === true) {
                         return true;
                     }
-                    // Allow minor formatting/test numbers if error is only "too short" not triggered, i.e., length 7-15
                     if (typeof iti.getValidationError === 'function') {
                         const errCode = iti.getValidationError();
-                        // intlTelInput error codes: 0 = IS_POSSIBLE, 1 = INVALID_COUNTRY_CODE, 2 = TOO_SHORT, 3 = TOO_LONG, 4 = NOT_A_NUMBER
                         if (errCode === 0) {
                             return true;
                         }
@@ -492,7 +521,6 @@
             }
             return rawDigits.length >= 7 && rawDigits.length <= 15;
         }
-
 
         function getFormattedInternationalPhone() {
             const rawPhone = $('#form_phone').val().trim();
@@ -510,7 +538,11 @@
         }
 
         $(document).ready(function() {
-            // Initialize International Phone Input (utils already bundled)
+            // Initialize Bootstrap Tooltips (for info icon hover/tap)
+            document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function(el) {
+                new bootstrap.Tooltip(el);
+            });
+
             const phoneInput = document.querySelector("#form_phone");
             iti = window.intlTelInput(phoneInput, {
                 initialCountry: "in",
@@ -581,6 +613,7 @@
                 }
             });
 
+            // Original behavior for "Contact name is different from patient name"
             $('#new_first_name').on('blur', function() {
                 let patientName = $(this).val().trim();
                 if (patientName.length > 0) {
@@ -730,6 +763,8 @@
 
                 let patientName = $('#new_first_name').val().trim();
                 let rawPhone = $('#form_phone').val().trim();
+                let isDifferentContact = $('#show_last_name_check').is(':checked');
+                let contactNameVal = $('#last_name_input').val().trim();
                 let appointmentDate = $('#appointment_date').val().trim();
                 let appointmentTime = $('#appointment_time').val().trim();
                 let provider = $('#id_users_provider').val().trim();
@@ -747,6 +782,9 @@
                     errorMessage = "Please enter a valid phone number for the selected country.";
                     $('#phone_error_msg').show();
                     $('#form_phone').addClass('border-danger').focus();
+                } else if (isDifferentContact && !contactNameVal) {
+                    errorMessage = "Please enter the Contact Name.";
+                    $('#last_name_input').focus();
                 } else if (!appointmentDate) {
                     errorMessage = "Appointment Date field is required.";
                     $('#appointment_date').focus();
@@ -763,7 +801,7 @@
                     $('#form_error_alert').fadeIn(200);
                     setTimeout(function() {
                         $('#form_error_alert').fadeOut(200);
-                    }, 4000);
+                    }, 5000);
                     return;
                 }
 
@@ -776,13 +814,15 @@
                     url: $(this).attr('action'),
                     type: 'POST',
                     data: formData,
+                    dataType: 'json',
                     success: function(response) {
                         if (response.success) {
                             $('#appointment_main_form').hide();
                             $('#form_header_section').hide();
+                            $('#form_error_alert').hide();
 
                             let providerName = $('#id_users_provider option:selected').text().trim();
-                            let contactName = $('#show_last_name_check').is(':checked') ? $('#last_name_input').val() : patientName;
+                            let contactName = isDifferentContact ? contactNameVal : patientName;
                             let modeText = (appointmentType === 'video') ? 'Online (Video Call)' : 'In-Person (Clinic Visit)';
 
                             $('#receipt_phone_display').text(fullInternationalPhone);
@@ -797,7 +837,8 @@
                         } else {
                             $('#error_message_text').text(response.message || 'Failed to book appointment.');
                             $('#form_error_alert').fadeIn(200);
-                            setTimeout(function() { $('#form_error_alert').fadeOut(200); }, 8000);
+                            $('html, body, .login-form-side').animate({ scrollTop: 0 }, 200);
+                            setTimeout(function() { $('#form_error_alert').fadeOut(200); }, 9000);
                         }
                     },
                     error: function() {
@@ -807,11 +848,85 @@
                 });
             });
 
-            $('#download_pdf_btn').on('click', function() {
-                let element = document.getElementById('pdf_printable_area');
-                let opt = { margin: 10, filename: 'Appointment_Receipt.pdf', image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2 }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } };
-                html2pdf().from(element).set(opt).save();
-            });
+            // Clean A4 PDF Generator (100% Responsive & Consistent on Mobile, Tablet & Desktop)
+$('#download_pdf_btn').on('click', function() {
+    const provider = $('#summary_provider').text().trim();
+    const patient  = $('#summary_patient').text().trim();
+    const contact  = $('#summary_contact').text().trim();
+    const phone    = $('#summary_phone').text().trim();
+    const datetime = $('#summary_datetime').text().trim();
+    const mode     = $('#summary_mode').text().trim();
+
+    const receiptHTML = `
+        <div style="width: 700px; max-width: 700px; margin: 0; padding: 28px 32px; background: #ffffff; font-family: Arial, Helvetica, sans-serif; color: #0f172a; box-sizing: border-box;">
+            <div style="text-align: center; margin-bottom: 18px;">
+                <div style="width: 52px; height: 52px; background-color: #dcfce7; color: #16a34a; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 24px; font-weight: bold; margin-bottom: 10px;">&#10003;</div>
+                <h2 style="margin: 0 0 6px 0; font-size: 21px; font-weight: 700; color: #0f172a;">Dr. Sahu Clinic</h2>
+                <div style="font-size: 14px; font-weight: 600; color: #0052cc;">Appointment Request Receipt</div>
+            </div>
+
+            <div style="background-color: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; padding: 14px 16px; border-radius: 10px; font-size: 13px; line-height: 1.55; margin-bottom: 20px;">
+                <div style="margin-bottom: 8px;">
+                    Your appointment request has been received! Our office will connect at your given number (<strong>${phone}</strong>). You will receive a confirmation update via WhatsApp.
+                </div>
+                <div style="font-size: 12px; color: #1e3a8a; border-top: 1px dashed #bfdbfe; padding-top: 8px;">
+                    If any error in filling your number, contact us on WhatsApp or Call at <strong>+91-9718-438-375</strong>.
+                </div>
+            </div>
+
+            <table style="width: 100%; border-collapse: collapse; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; font-size: 13.5px;">
+                <tr>
+                    <td style="padding: 12px 16px; border-bottom: 1px solid #e2e8f0; color: #64748b; font-weight: 600; width: 40%;">Doctor</td>
+                    <td style="padding: 12px 16px; border-bottom: 1px solid #e2e8f0; color: #0f172a; font-weight: 700; text-align: right;">${provider}</td>
+                </tr>
+                <tr>
+                    <td style="padding: 12px 16px; border-bottom: 1px solid #e2e8f0; color: #64748b; font-weight: 600;">Patient Name</td>
+                    <td style="padding: 12px 16px; border-bottom: 1px solid #e2e8f0; color: #0f172a; font-weight: 700; text-align: right;">${patient}</td>
+                </tr>
+                <tr>
+                    <td style="padding: 12px 16px; border-bottom: 1px solid #e2e8f0; color: #64748b; font-weight: 600;">Contact Name</td>
+                    <td style="padding: 12px 16px; border-bottom: 1px solid #e2e8f0; color: #0f172a; font-weight: 700; text-align: right;">${contact}</td>
+                </tr>
+                <tr>
+                    <td style="padding: 12px 16px; border-bottom: 1px solid #e2e8f0; color: #64748b; font-weight: 600;">Phone</td>
+                    <td style="padding: 12px 16px; border-bottom: 1px solid #e2e8f0; color: #0f172a; font-weight: 700; text-align: right;">${phone}</td>
+                </tr>
+                <tr>
+                    <td style="padding: 12px 16px; border-bottom: 1px solid #e2e8f0; color: #64748b; font-weight: 600;">Date &amp; Time</td>
+                    <td style="padding: 12px 16px; border-bottom: 1px solid #e2e8f0; color: #0f172a; font-weight: 700; text-align: right;">${datetime}</td>
+                </tr>
+                <tr>
+                    <td style="padding: 12px 16px; color: #64748b; font-weight: 600;">Consultation Mode</td>
+                    <td style="padding: 12px 16px; color: #0f172a; font-weight: 700; text-align: right;">${mode}</td>
+                </tr>
+            </table>
+        </div>
+    `;
+
+    const opt = {
+        margin: [10, 10, 10, 10],
+        filename: 'Appointment_Receipt.pdf',
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: {
+            scale: 2,
+            useCORS: true,
+            scrollX: 0,
+            scrollY: 0,
+            x: 0,
+            y: 0,
+            width: 700,
+            windowWidth: 700
+        },
+        jsPDF: {
+            unit: 'mm',
+            format: 'a4',
+            orientation: 'portrait'
+        }
+    };
+
+    html2pdf().set(opt).from(receiptHTML).save();
+});
+
         });
     </script>
 

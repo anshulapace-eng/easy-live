@@ -162,20 +162,26 @@ class Home extends EA_Controller
 
     public function submit_appointment()
     {
-        $customer_type        = request('customer_type');
-        $existing_customer_id = request('existing_customer_id');
-        $patient_name         = request('first_name');
-        $contact_name         = request('last_name');
-        $email                = request('email');
-        $phone                = request('phone');
-        $provider_id          = request('id_users_provider');
-        $appointment_date     = request('appointment_date');
-        $appointment_time     = request('appointment_time');
-        $appointment_type     = request('appointment_type');
-        $note                 = request('note');
+        $customer_type               = request('customer_type');
+        $existing_customer_id        = request('existing_customer_id');
+        $patient_name                = trim((string) request('first_name'));
+        $contact_name                = trim((string) request('last_name'));
+        $booking_for_another_patient = (string) request('booking_for_another_patient') === '1';
+        $email                       = request('email');
+        $phone                       = trim((string) request('phone'));
+        $provider_id                 = request('id_users_provider');
+        $appointment_date            = request('appointment_date');
+        $appointment_time            = request('appointment_time');
+        $appointment_type            = request('appointment_type');
+        $note                        = request('note');
 
         if (empty($provider_id) || empty($appointment_date) || empty($appointment_time) || empty($phone) || empty($appointment_type)) {
-            throw new RuntimeException('Please fill in all required fields.');
+            return $this->output
+                ->set_content_type('application/json')
+                ->set_output(json_encode([
+                    'success' => false,
+                    'message' => 'Please fill in all required fields.',
+                ]));
         }
 
         // Enforce Tomorrow onwards till 2 weeks on backend as well
@@ -191,26 +197,38 @@ class Home extends EA_Controller
                 ]));
         }
 
-        $phonenumbercheck = date('Y-m-d');
-        $after15days      = date('Y-m-d', strtotime($phonenumbercheck . ' +15 days'));
+        // 2-Week Window Booking Limit Check
+        $window_start = date('Y-m-d') . ' 00:00:00';
+        $window_end   = date('Y-m-d', strtotime('+14 days')) . ' 23:59:59';
 
         $this->load->database();
 
         $this->db->from('ea_appointments');
-        $this->db->join('users', 'users.id = ea_appointments.id_users_customer');
-        $this->db->where('users.phone_number', $phone);
-        $this->db->where('ea_appointments.start_datetime >=', $phonenumbercheck . ' 00:00:00');
-        $this->db->where('ea_appointments.start_datetime <=', $after15days . ' 23:59:59');
-        $this->db->where('ea_appointments.is_canceled !=', 1);
+        $this->db->join('ea_users', 'ea_users.id = ea_appointments.id_users_customer');
+        $this->db->where('ea_users.phone_number', $phone);
+        $this->db->where('ea_appointments.start_datetime >=', $window_start);
+        $this->db->where('ea_appointments.start_datetime <=', $window_end);
+        $this->db->where_not_in('ea_appointments.status', ['Canceled', 'canceled', 'CANCELED']);
 
         $existing_bookings_count = $this->db->count_all_results();
 
+        // Hard limit: Never more than 2 appointments in 2 weeks for the same phone number
         if ($existing_bookings_count >= 2) {
             return $this->output
                 ->set_content_type('application/json')
                 ->set_output(json_encode([
                     'success' => false,
-                    'message' => 'Maximum 2 appointments allowed per 15-day period for this phone number.',
+                    'message' => 'Maximum 2 appointments are allowed within a 2-week window for this phone number.',
+                ]));
+        }
+
+        // Normal limit: Only 1 appointment in 2 weeks unless "Booking for another patient / contact" is checked
+        if ($existing_bookings_count >= 1 && !$booking_for_another_patient) {
+            return $this->output
+                ->set_content_type('application/json')
+                ->set_output(json_encode([
+                    'success' => false,
+                    'message' => 'Only 1 appointment is allowed per phone number in a 2-week window. To book for another patient, please tick "Booking for another patient / contact".',
                 ]));
         }
 
@@ -232,7 +250,12 @@ class Home extends EA_Controller
         $customer_id = $this->customers_model->save($customer_data);
 
         if (empty($customer_id)) {
-            throw new RuntimeException('Could not process customer data.');
+            return $this->output
+                ->set_content_type('application/json')
+                ->set_output(json_encode([
+                    'success' => false,
+                    'message' => 'Could not process customer data.',
+                ]));
         }
 
         if ($customer_id) {
@@ -249,7 +272,12 @@ class Home extends EA_Controller
         );
 
         if ($has_conflict) {
-            throw new RuntimeException('The selected time slot is already booked. Please choose another slot.');
+            return $this->output
+                ->set_content_type('application/json')
+                ->set_output(json_encode([
+                    'success' => false,
+                    'message' => 'The selected time slot is already booked. Please choose another slot.',
+                ]));
         }
 
         $appointment_data = [
