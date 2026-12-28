@@ -328,11 +328,10 @@ class Customers extends EA_Controller
         }
 
         // Top Filter Section conditions
-        if ($filter_provider === 'unassigned') {
-            $this->db->where('ea_appointments.id_users_provider IS NULL', null, false);
-        } elseif ($filter_provider !== '' && ctype_digit($filter_provider)) {
+        if ($filter_provider !== '' && ctype_digit($filter_provider)) {
             $this->db->where('ea_appointments.id_users_provider', (int) $filter_provider);
         }
+
 
         if ($filter_status === 'no_appointment') {
             $this->db->where('ea_appointments.id IS NULL', null, false);

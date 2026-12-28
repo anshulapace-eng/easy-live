@@ -551,7 +551,6 @@ $th = function (string $key, string $label) use ($p): string {
                         <label for="filterProvider" class="filter-label">Assigned Provider</label>
                         <select id="filterProvider" class="form-select filter-control">
                             <option value="">All Providers</option>
-                            <option value="unassigned" <?= $filters['provider_id'] === 'unassigned' ? 'selected' : '' ?>>Unassigned</option>
                             <?php foreach ($filter_providers as $prov): ?>
                                 <?php $prov_name = trim(($prov['first_name'] ?? '') . ' ' . ($prov['last_name'] ?? '')); ?>
                                 <option value="<?= $prov['id'] ?>" <?= (string) $filters['provider_id'] === (string) $prov['id'] ? 'selected' : '' ?>>
