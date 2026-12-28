@@ -1458,34 +1458,120 @@ class Calendar extends EA_Controller
     }
 
 
-   public function logs_view()
+public function logs_view()
 {
     method('get');
     $user_id = session('user_id');
 
-       if (cannot('view', PRIV_SYSTEM_SETTINGS) && !(isset($user_id) && $user_id == 210)) {
+    if (cannot('view', PRIV_SYSTEM_SETTINGS) && !(isset($user_id) && $user_id == 210)) {
         redirect('login');
         return;
     }
 
+    // Inputs
+    $allowed_per_page = [10, 15, 25, 50, 100];
+    $per_page = (int) $this->input->get('per_page');
+    if (!in_array($per_page, $allowed_per_page, true)) {
+        $per_page = 10;
+    }
 
-    $logs = $this->db->select('ea_appointment_logs.*, appointments.start_datetime,users.phone_number as customer_phone, users.email as customer_email')
-            ->from('ea_appointment_logs')
-            ->join('appointments', 'ea_appointment_logs.appointment_id = appointments.id', 'left')
-            ->join('ea_users as users', 'ea_appointment_logs.customer_id = users.id', 'left')
-            ->order_by('ea_appointment_logs.created_at', 'DESC')
-            ->get()
-            ->result_array();
+    $page      = max(1, (int) $this->input->get('page'));
+    $search    = trim((string) $this->input->get('search'));
+    $staff     = trim((string) $this->input->get('staff'));
+    $from_date = trim((string) $this->input->get('from_date'));
+    $to_date   = trim((string) $this->input->get('to_date'));
+
+    if ($from_date !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $from_date)) {
+        $from_date = '';
+    }
+    if ($to_date !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $to_date)) {
+        $to_date = '';
+    }
+
+    // Sorting whitelist
+    $sort_map = [
+        'user_name'      => 'ea_appointment_logs.user_name',
+        'customer_name'  => 'ea_appointment_logs.customer_name',
+        'customer_phone' => 'users.phone_number',
+        'action'         => 'ea_appointment_logs.action',
+        'details'        => 'ea_appointment_logs.details',
+        'created_at'     => 'ea_appointment_logs.created_at',
+    ];
+    $sort_by  = (string) $this->input->get('sort_by');
+    if (!array_key_exists($sort_by, $sort_map)) {
+        $sort_by = 'created_at';
+    }
+    $sort_dir = strtoupper((string) $this->input->get('sort_dir')) === 'ASC' ? 'ASC' : 'DESC';
+
+    // Staff list for dropdown
+    $staff_rows = $this->db->distinct()
+        ->select('user_name')
+        ->where('user_name IS NOT NULL', null, false)
+        ->where('user_name !=', '')
+        ->order_by('user_name', 'ASC')
+        ->get('ea_appointment_logs')
+        ->result_array();
+
+    // Main query (Count + Data ek hi query se)
+    $this->db->select('ea_appointment_logs.*, appointments.start_datetime, users.phone_number as customer_phone, users.email as customer_email')
+        ->from('ea_appointment_logs')
+        ->join('appointments', 'ea_appointment_logs.appointment_id = appointments.id', 'left')
+        ->join('ea_users as users', 'ea_appointment_logs.customer_id = users.id', 'left');
+
+    if ($staff !== '') {
+        $this->db->where('ea_appointment_logs.user_name', $staff);
+    }
+    if ($from_date !== '') {
+        $this->db->where('ea_appointment_logs.created_at >=', $from_date . ' 00:00:00');
+    }
+    if ($to_date !== '') {
+        $this->db->where('ea_appointment_logs.created_at <=', $to_date . ' 23:59:59');
+    }
+    if ($search !== '') {
+        $this->db->group_start()
+            ->like('ea_appointment_logs.user_name', $search)
+            ->or_like('ea_appointment_logs.customer_name', $search)
+            ->or_like('ea_appointment_logs.action', $search)
+            ->or_like('ea_appointment_logs.details', $search)
+            ->or_like('users.phone_number', $search)
+            ->or_like('users.email', $search)
+            ->group_end();
+    }
+
+    $total_rows  = $this->db->count_all_results('', false);
+    $total_pages = max(1, (int) ceil($total_rows / $per_page));
+    $page        = min($page, $total_pages);
+    $offset      = ($page - 1) * $per_page;
+
+    $logs = $this->db->order_by($sort_map[$sort_by], $sort_dir)
+        ->limit($per_page, $offset)
+        ->get()
+        ->result_array();
 
     html_vars([
-        'page_title' => 'Appointment Audit Logs',
-        'active_menu' => PRIV_SYSTEM_SETTINGS,
+        'page_title'        => 'Appointment Audit Logs',
+        'active_menu'       => PRIV_SYSTEM_SETTINGS,
         'user_display_name' => $this->accounts->get_user_display_name($user_id),
-        'logs' => $logs
+        'staff_list'        => array_column($staff_rows, 'user_name'),
+        'logs'              => $logs,
+        'pagination'        => [
+            'current_page' => $page,
+            'total_pages'  => $total_pages,
+            'total_rows'   => $total_rows,
+            'per_page'     => $per_page,
+            'offset'       => $offset,
+            'from'         => $total_rows > 0 ? $offset + 1 : 0,
+            'to'           => min($offset + count($logs), $total_rows),
+            'sort_by'      => $sort_by,
+            'sort_dir'     => $sort_dir,
+        ],
     ]);
 
     $this->load->view('pages/appointment_logs');
 }
+
+
+
 
 
 /**

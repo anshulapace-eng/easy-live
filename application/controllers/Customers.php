@@ -209,7 +209,8 @@ class Customers extends EA_Controller
             return;
         }
 
-        $role_slug = session('role_slug');
+        $is_ajax     = $this->input->is_ajax_request();
+        $role_slug   = session('role_slug');
         $date_format = setting('date_format');
         $time_format = setting('time_format');
 
@@ -219,8 +220,73 @@ class Customers extends EA_Controller
             $secretary_providers = $secretary['providers'] ?? [];
         }
 
+        // Pagination, Search, Sort & Filter params
+        $per_page = in_array((int) $this->input->get('per_page'), [10, 25, 50, 100], true)
+            ? (int) $this->input->get('per_page') : 10;
+        $page     = max(1, (int) $this->input->get('page'));
+        $search   = trim((string) $this->input->get('search'));
+        $sort_dir = strtoupper((string) $this->input->get('sort_dir')) === 'ASC' ? 'ASC' : 'DESC';
+
+        $filter_provider   = trim((string) $this->input->get('provider_id'));
+        $filter_status     = trim((string) $this->input->get('appt_status'));
+        $filter_created_by = trim((string) $this->input->get('created_by'));
+        $from_date         = trim((string) $this->input->get('from_date'));
+        $to_date           = trim((string) $this->input->get('to_date'));
+
+        if ($from_date !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $from_date)) {
+            $from_date = '';
+        }
+        if ($to_date !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $to_date)) {
+            $to_date = '';
+        }
+
+        $sort_map = [
+            'patient'  => 'ea_users.first_name',
+            'contact'  => 'ea_users.last_name',
+            'phone'    => 'ea_users.phone_number',
+            'provider' => 'provider.first_name',
+            'appt'     => 'ea_appointments.start_datetime',
+            'created'  => 'ea_users.create_datetime',
+        ];
+        $sort_by   = array_key_exists((string) $this->input->get('sort_by'), $sort_map)
+            ? (string) $this->input->get('sort_by') : '';
+        $order_col = $sort_by ? $sort_map[$sort_by] : 'ea_users.id';
+
+        // Filter dropdown lists (sirf initial page load par fetch karein)
+        $filter_providers = [];
+        $filter_creators  = [];
+
+        if (!$is_ajax) {
+            $this->db->select('id, first_name, last_name')
+                ->from('ea_users')
+                ->where('id_roles', 2);
+
+            if ($role_slug === DB_SLUG_PROVIDER) {
+                $this->db->where('id', $user_id);
+            } elseif ($role_slug === DB_SLUG_SECRETARY) {
+                if (!empty($secretary_providers)) {
+                    $this->db->where_in('id', $secretary_providers);
+                } else {
+                    $this->db->where('1 = 0', null, false);
+                }
+            }
+
+            $filter_providers = $this->db->order_by('first_name', 'ASC')->get()->result_array();
+
+            $filter_creators = $this->db
+                ->select('ea_users.id, ea_users.first_name, ea_users.last_name, ea_roles.name as role_name')
+                ->from('ea_users')
+                ->join('ea_roles', 'ea_roles.id = ea_users.id_roles', 'inner')
+                ->where_in('ea_roles.slug', [DB_SLUG_ADMIN, DB_SLUG_PROVIDER, DB_SLUG_SECRETARY])
+                ->order_by('ea_users.first_name', 'ASC')
+                ->get()
+                ->result_array();
+
+        }
+
+        // Main query
         $this->db->select('
-            ea_users.*, 
+            ea_users.*,
             ea_appointments.id as appointment_id,
             ea_appointments.start_datetime,
             ea_appointments.end_datetime,
@@ -243,45 +309,165 @@ class Customers extends EA_Controller
         $this->db->join('ea_users as updater', 'updater.id = ea_appointments.updated_by', 'left');
 
         $this->db->where('ea_users.id_roles', 3);
+
+        // Role visibility restrictions
         if ($role_slug === DB_SLUG_PROVIDER) {
-            $this->db->group_start();
-            $this->db->where('ea_users.created_by', $user_id);
-                $this->db->or_where('ea_appointments.id_users_provider', $user_id);
-                // $this->db->or_where('ea_appointments.id_users_provider IS NULL', null, false);
-            $this->db->group_end();
+            $this->db->group_start()
+                ->where('ea_users.created_by', $user_id)
+                ->or_where('ea_appointments.id_users_provider', $user_id)
+                ->group_end();
         } elseif ($role_slug === DB_SLUG_SECRETARY) {
             if (!empty($secretary_providers)) {
-                $this->db->group_start();
-                $this->db->where_in('ea_users.created_by', $secretary_providers);
-                    $this->db->or_where_in('ea_appointments.id_users_provider', $secretary_providers);
-                    // $this->db->or_where('ea_appointments.id_users_provider IS NULL', null, false);
-                $this->db->group_end();
+                $this->db->group_start()
+                    ->where_in('ea_users.created_by', $secretary_providers)
+                    ->or_where_in('ea_appointments.id_users_provider', $secretary_providers)
+                    ->group_end();
             } else {
                 $this->db->where('1 = 0', null, false);
             }
         }
 
-        $this->db->order_by('ea_users.id', 'DESC');
-        $query = $this->db->get();
-        $raw_results = $query->result_array();
+        // Top Filter Section conditions
+        if ($filter_provider === 'unassigned') {
+            $this->db->where('ea_appointments.id_users_provider IS NULL', null, false);
+        } elseif ($filter_provider !== '' && ctype_digit($filter_provider)) {
+            $this->db->where('ea_appointments.id_users_provider', (int) $filter_provider);
+        }
 
-        // echo "<pre>";
-        // print_r($raw_results);
-        // die();
-        
+        if ($filter_status === 'no_appointment') {
+            $this->db->where('ea_appointments.id IS NULL', null, false);
+        } elseif ($filter_status === 'Cancelled') {
+            $this->db->where_in('ea_appointments.status', ['Cancelled', 'Canceled', 'cancelled', 'canceled']);
+        } elseif ($filter_status !== '') {
+            $this->db->where('ea_appointments.status', $filter_status);
+        }
+
+        if ($filter_created_by === 'online') {
+            $this->db->where('ea_users.created_by = ea_users.id', null, false);
+        } elseif ($filter_created_by !== '' && ctype_digit($filter_created_by)) {
+            $this->db->where('ea_users.created_by', (int) $filter_created_by);
+            $this->db->where('ea_users.created_by != ea_users.id', null, false);
+        }
+
+        if ($from_date !== '') {
+            $this->db->where('ea_appointments.start_datetime >=', $from_date . ' 00:00:00');
+        }
+        if ($to_date !== '') {
+            $this->db->where('ea_appointments.start_datetime <=', $to_date . ' 23:59:59');
+        }
+
+        // Table search condition
+        if ($search !== '') {
+            $this->db->group_start()
+                ->like('ea_users.first_name', $search)
+                ->or_like('ea_users.last_name', $search)
+                ->or_like('ea_users.phone_number', $search)
+                ->or_like('ea_users.email', $search)
+                ->or_like('provider.first_name', $search)
+                ->or_like('ea_appointments.status', $search)
+                ->group_end();
+        }
+
+        // Single query se count + paginated data
+        $total_rows  = $this->db->count_all_results('', false);
+        $total_pages = max(1, (int) ceil($total_rows / $per_page));
+        $page        = min($page, $total_pages);
+        $offset      = ($page - 1) * $per_page;
+
+        $raw_results = $this->db->order_by($order_col, $sort_dir)
+            ->limit($per_page, $offset)
+            ->get()
+            ->result_array();
+
         html_vars([
             'page_title'        => lang('customers'),
             'active_menu'       => PRIV_CUSTOMERS,
-            'user_display_name' => $this->accounts->get_user_display_name($user_id),
+            'user_display_name' => $is_ajax ? '' : $this->accounts->get_user_display_name($user_id),
         ]);
 
         $this->load->view('pages/customers', [
-            'customers'   => $raw_results,
-            'date_format' => $date_format,
-            'time_format' => $time_format
+            'customers'        => $raw_results,
+            'date_format'      => $date_format,
+            'time_format'      => $time_format,
+            'filter_providers' => $filter_providers,
+            'filter_creators'  => $filter_creators,
+            'filters'          => [
+                'provider_id' => $filter_provider,
+                'appt_status' => $filter_status,
+                'created_by'  => $filter_created_by,
+                'from_date'   => $from_date,
+                'to_date'     => $to_date,
+                'search'      => $search,
+            ],
+            'p'                => [
+                'page'        => $page,
+                'per_page'    => $per_page,
+                'total_rows'  => $total_rows,
+                'total_pages' => $total_pages,
+                'offset'      => $offset,
+                'from'        => $total_rows > 0 ? $offset + 1 : 0,
+                'to'          => min($offset + count($raw_results), $total_rows),
+                'sort_by'     => $sort_by,
+                'sort_dir'    => $sort_dir,
+            ],
         ]);
-        
     }
+
+    /**
+     * Paginated customer list for Edit Modal dropdown (AJAX JSON).
+     */
+    public function picker_customers(): void
+    {
+        method('get');
+
+        if (cannot('view', PRIV_CUSTOMERS)) {
+            $this->output
+                ->set_status_header(403)
+                ->set_content_type('application/json', 'utf-8')
+                ->set_output(json_encode(['error' => 'Forbidden']));
+            return;
+        }
+
+        $per_page = in_array((int) $this->input->get('per_page'), [10, 25, 50, 100], true)
+            ? (int) $this->input->get('per_page') : 10;
+        $page   = max(1, (int) $this->input->get('page'));
+        $search = mb_substr(trim((string) $this->input->get('search')), 0, 10);
+
+        $this->db->select('id, first_name, last_name, phone_number')
+            ->from('ea_users')
+            ->where('id_roles', 3);
+
+        if ($search !== '') {
+            $this->db->group_start()
+                ->like('first_name', $search)
+                ->or_like('last_name', $search)
+                ->or_like('phone_number', $search)
+                ->group_end();
+        }
+
+        $total_rows  = $this->db->count_all_results('', false);
+        $total_pages = max(1, (int) ceil($total_rows / $per_page));
+        $page        = min($page, $total_pages);
+        $offset      = ($page - 1) * $per_page;
+
+        $rows = $this->db->order_by('id', 'DESC')
+            ->limit($per_page, $offset)
+            ->get()
+            ->result_array();
+
+        $this->output
+            ->set_content_type('application/json', 'utf-8')
+            ->set_output(json_encode([
+                'data'        => $rows,
+                'page'        => $page,
+                'per_page'    => $per_page,
+                'total_rows'  => $total_rows,
+                'total_pages' => $total_pages,
+                'from'        => $total_rows > 0 ? $offset + 1 : 0,
+                'to'          => min($offset + count($rows), $total_rows),
+            ]));
+    }
+
     /**
      * Find a customer.
      */
@@ -300,7 +486,6 @@ class Customers extends EA_Controller
 
             $customer_id = request('customer_id');
 
-            // Validate customer_id is a positive integer
             if (empty($customer_id) || !filter_var($customer_id, FILTER_VALIDATE_INT) || $customer_id <= 0) {
                 throw new InvalidArgumentException('Invalid customer ID provided.');
             }
@@ -335,11 +520,8 @@ class Customers extends EA_Controller
             check('offset', 'numeric|null');
 
             $keyword = request('keyword', '');
-
             $order_by = request('order_by', 'update_datetime DESC');
-
             $limit = request('limit', 1000);
-
             $offset = (int) request('offset', '0');
 
             $customers = $this->customers_model->search($keyword, $limit, $offset, $order_by);
@@ -348,7 +530,6 @@ class Customers extends EA_Controller
             $role_slug = session('role_slug');
 
             $secretary_provider_ids = [];
-
             if ($role_slug === DB_SLUG_SECRETARY) {
                 $secretary_provider_ids = $this->secretaries_model->find($user_id)['providers'];
             }
@@ -356,28 +537,21 @@ class Customers extends EA_Controller
             foreach ($customers as $index => &$customer) {
                 if (!$this->permissions->has_customer_access($user_id, $customer['id'])) {
                     unset($customers[$index]);
-
                     continue;
                 }
 
                 $appointments = $this->appointments_model->get(['id_users_customer' => $customer['id']]);
 
-                // If the current user is a provider, only include their own appointments.
                 if ($role_slug === DB_SLUG_PROVIDER) {
-                    $appointments = array_filter($appointments, function ($appointment) use ($user_id) {
+                    $appointments = array_values(array_filter($appointments, function ($appointment) use ($user_id) {
                         return (int) $appointment['id_users_provider'] === (int) $user_id;
-                    });
-
-                    $appointments = array_values($appointments);
+                    }));
                 }
 
-                // If the current user is a secretary, only include appointments of their providers.
                 if ($role_slug === DB_SLUG_SECRETARY) {
-                    $appointments = array_filter($appointments, function ($appointment) use ($secretary_provider_ids) {
+                    $appointments = array_values(array_filter($appointments, function ($appointment) use ($secretary_provider_ids) {
                         return in_array((int) $appointment['id_users_provider'], $secretary_provider_ids);
-                    });
-
-                    $appointments = array_values($appointments);
+                    }));
                 }
 
                 foreach ($appointments as &$appointment) {
@@ -393,91 +567,53 @@ class Customers extends EA_Controller
         }
     }
 
-
     /**
      * Store a new customer.
      */
-    // public function store(): void
-    // {
-    //     try {
-    //         method('post');
-
-    //         if (cannot('add', PRIV_CUSTOMERS)) {
-    //             abort(403, 'Forbidden');
-    //         }
-
-    //         if (session('role_slug') !== DB_SLUG_ADMIN && setting('limit_customer_visibility')) {
-    //             abort(403);
-    //         }
-
-    //         check('customer', 'array');
-
-    //         $customer = request('customer');
-
-    //         $this->customers_model->only($customer, $this->allowed_customer_fields);
-
-    //         $this->customers_model->optional($customer, $this->optional_customer_fields);
-
-    //         $customer_id = $this->customers_model->save($customer);
-
-    //         $customer = $this->customers_model->find($customer_id);
-
-    //         $this->webhooks_client->trigger(WEBHOOK_CUSTOMER_SAVE, $customer);
-
-    //         json_response([
-    //             'success' => true,
-    //             'id' => $customer_id,
-    //         ]);
-    //     } catch (Throwable $e) {
-    //         json_exception($e);
-    //     }
-    // }
-
-
     public function store(): void
-{
-    try {
-        method('post');
+    {
+        try {
+            method('post');
 
-        if (cannot('add', PRIV_CUSTOMERS)) {
-            abort(403, 'Forbidden');
-        }
+            if (cannot('add', PRIV_CUSTOMERS)) {
+                abort(403, 'Forbidden');
+            }
 
-        if (session('role_slug') !== DB_SLUG_ADMIN && setting('limit_customer_visibility')) {
-            abort(403);
-        }
+            if (session('role_slug') !== DB_SLUG_ADMIN && setting('limit_customer_visibility')) {
+                abort(403);
+            }
 
-        check('customer', 'array');
+            check('customer', 'array');
 
-        $customer = request('customer');
-$customer['created_by'] = session('user_id');
-        $this->customers_model->only($customer, $this->allowed_customer_fields);
-        $this->customers_model->optional($customer, $this->optional_customer_fields);
+            $customer = request('customer');
+            $customer['created_by'] = session('user_id');
 
-        $customer_id = $this->customers_model->save($customer);
+            $this->customers_model->only($customer, $this->allowed_customer_fields);
+            $this->customers_model->optional($customer, $this->optional_customer_fields);
 
-        $customer = $this->customers_model->find($customer_id);
+            $customer_id = $this->customers_model->save($customer);
+            $customer = $this->customers_model->find($customer_id);
 
-        $this->webhooks_client->trigger(WEBHOOK_CUSTOMER_SAVE, $customer);
+            $this->webhooks_client->trigger(WEBHOOK_CUSTOMER_SAVE, $customer);
 
-        if ($this->input->is_ajax_request()) {
+            if ($this->input->is_ajax_request()) {
+                $this->session->set_flashdata('success', 'Customer added successfully.');
+                echo json_encode(['success' => true, 'id' => $customer_id]);
+                return;
+            }
+
             $this->session->set_flashdata('success', 'Customer added successfully.');
-            echo json_encode(['success' => true, 'id' => $customer_id]);
-            return;
+            redirect('customers');
+        } catch (Throwable $e) {
+            if ($this->input->is_ajax_request()) {
+                echo json_encode(['success' => false, 'message' => $e->getMessage()]);
+                return;
+            }
+            json_exception($e);
         }
-
-        $this->session->set_flashdata('success', 'Customer added successfully.');
-        redirect('customers');
-    } catch (Throwable $e) {
-        if ($this->input->is_ajax_request()) {
-            echo json_encode(['success' => false, 'message' => $e->getMessage()]);
-            return;
-        }
-        json_exception($e);
     }
-}
 
-/**
+    /**
      * Get the dynamic edit form HTML for a specific customer via AJAX.
      */
     public function get_edit_form(): void
@@ -495,9 +631,8 @@ $customer['created_by'] = session('user_id');
                 throw new InvalidArgumentException('Invalid customer ID provided.');
             }
 
-            // Fetch specific customer with appointment details using the same query logic as index()
             $this->db->select('
-                ea_users.*, 
+                ea_users.*,
                 ea_appointments.id as appointment_id,
                 ea_appointments.start_datetime,
                 ea_appointments.end_datetime,
@@ -513,13 +648,8 @@ $customer['created_by'] = session('user_id');
             $this->db->join('ea_users as provider', 'provider.id = ea_appointments.id_users_provider', 'left');
             $this->db->join('ea_services', 'ea_services.id = ea_appointments.id_services', 'left');
             $this->db->where('ea_users.id', $customer_id);
-            
-            $query = $this->db->get();
-            $data = $query->row_array();
 
-            // echo "<pre>";
-            // print_r($data);
-            // die();
+            $data = $this->db->get()->row_array();
 
             if (!$data) {
                 echo '<div class="alert alert-danger text-center mb-0">Customer not found.</div>';
@@ -527,25 +657,6 @@ $customer['created_by'] = session('user_id');
             }
 
             $providers = $this->db->where('id_roles', 2)->get('ea_users')->result_array();
-
-            $all_customers = $this->customers_model->get_batch(); 
-            $customer_options_html = '<option value="">Select customer from list...</option>';
-            if (!empty($all_customers)) {
-                foreach ($all_customers as $cust) {
-                    $fname = html_escape($cust['first_name'] ?? '');
-                    $lname = html_escape($cust['last_name'] ?? '');
-                    $phone = html_escape($cust['phone_number'] ?? 'No Phone');
-                    
-                    $customer_options_html .= '<option style="font-size: 10px;" value="' . $cust['id'] . '" ' .
-                        'data-firstname="' . $fname . '" ' . 
-                        'data-lastname="' . $lname . '" ' . 
-                        'data-phone="' . html_escape($cust['phone_number'] ?? '') . '">' . 
-                        $fname . ' ' . $lname . ' (' . $phone . ')' . 
-                        '</option>';
-                }
-            }
-
-            // Render the partial form body content
             ?>
             <!-- Appointment Details Section -->
             <?php if (!empty($data['appointment_id'])): ?>
@@ -554,23 +665,23 @@ $customer['created_by'] = session('user_id');
                     <input type="hidden" value="<?= $data['appointment_id']; ?>" name="appointment_id" id="appointment_id">
                     <div class="row g-3">
                         <div class="col-md-4">
-                                <label class="form-label form-label-custom">Provider <span class="text-danger">*</span></label>
-                                <select name="provider_id" id="provider_id" class="form-select form-select-custom select2-enable" required>
-                                    <option value="">Select Provider</option>
-                                    <?php if (!empty($providers)): ?>
-                                        <?php foreach ($providers as $prov): ?>
-                                            <?php 
-                                                $prov_id = $prov['id'];
-                                                $prov_name = trim(($prov['first_name'] ?? '') . ' ' . ($prov['last_name'] ?? ''));
-                                                $is_selected = (isset($data['id_users_provider']) && (int)$data['id_users_provider'] === (int)$prov_id) ? 'selected' : '';
-                                            ?>
-                                            <option value="<?= $prov_id; ?>" <?= $is_selected; ?>>
-                                                <?= html_escape($prov_name ?: 'Provider #' . $prov_id); ?>
-                                            </option>
-                                        <?php endforeach; ?>
-                                    <?php endif; ?>
-                                </select>
-                            </div>
+                            <label class="form-label form-label-custom">Provider <span class="text-danger">*</span></label>
+                            <select name="provider_id" id="provider_id" class="form-select form-select-custom select2-enable" required>
+                                <option value="">Select Provider</option>
+                                <?php if (!empty($providers)): ?>
+                                    <?php foreach ($providers as $prov): ?>
+                                        <?php
+                                        $prov_id = $prov['id'];
+                                        $prov_name = trim(($prov['first_name'] ?? '') . ' ' . ($prov['last_name'] ?? ''));
+                                        $is_selected = (isset($data['id_users_provider']) && (int) $data['id_users_provider'] === (int) $prov_id) ? 'selected' : '';
+                                        ?>
+                                        <option value="<?= $prov_id; ?>" <?= $is_selected; ?>>
+                                            <?= html_escape($prov_name ?: 'Provider #' . $prov_id); ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                <?php endif; ?>
+                            </select>
+                        </div>
                         <div class="col-md-4">
                             <label class="form-label form-label-custom">Select Date <span class="text-danger">*</span></label>
                             <div class="input-group input-group-custom">
@@ -583,34 +694,30 @@ $customer['created_by'] = session('user_id');
                             <div class="input-group input-group-custom">
                                 <span class="input-group-text"><i class="fa-regular fa-clock"></i></span>
                                 <select name="start_time" id="start_time" class="form-select appointment-time" required>
-                                    <?php
-                                    if (!empty($data['start_datetime'])):
+                                    <?php if (!empty($data['start_datetime'])): ?>
+                                        <?php
                                         $start_time_val = date('H:i', strtotime($data['start_datetime']));
                                         $start_label = date('H:i', strtotime($data['start_datetime']));
                                         $end_label = !empty($data['end_datetime']) ? date('H:i', strtotime($data['end_datetime'])) : '';
                                         $display_label = $end_label ? $start_label . ' - ' . $end_label : $start_label;
-                                    ?>
-                                        <option value="<?= $start_time_val; ?>" selected>
-                                            <?= $display_label; ?>
-                                        </option>
+                                        ?>
+                                        <option value="<?= $start_time_val; ?>" selected><?= $display_label; ?></option>
                                     <?php else: ?>
                                         <option value="">Choose date first...</option>
                                     <?php endif; ?>
                                 </select>
                             </div>
                         </div>
-
                         <div class="col-md-4">
                             <label class="form-label form-label-custom">Status</label>
                             <select name="status" id="status" class="form-select form-select-custom">
                                 <option value="Booked" <?= (isset($data['appointment_status']) && $data['appointment_status'] == 'Booked') ? 'selected' : ''; ?>>Booked</option>
                                 <option value="Confirmed" <?= (isset($data['appointment_status']) && $data['appointment_status'] == 'Confirmed') ? 'selected' : ''; ?>>Confirmed</option>
                                 <option value="Rescheduled" <?= (isset($data['appointment_status']) && $data['appointment_status'] == 'Rescheduled') ? 'selected' : ''; ?>>Rescheduled</option>
-                                <option value="Cancelled" <?= (isset($data['appointment_status']) && $data['appointment_status'] == 'Cancelled') ? 'selected' : ''; ?>>Cancelled</option>
+                                <option value="Cancelled" <?= (isset($data['appointment_status']) && ($data['appointment_status'] == 'Cancelled' || $data['appointment_status'] == 'Canceled')) ? 'selected' : ''; ?>>Cancelled</option>
                                 <option value="Draft" <?= (isset($data['appointment_status']) && $data['appointment_status'] == 'Draft') ? 'selected' : ''; ?>>Draft</option>
                             </select>
                         </div>
-
                         <div class="col-md-4">
                             <label class="form-label form-label-custom">Appointment Types <span class="text-danger">*</span></label>
                             <select name="appointment_type" id="appointment_type" class="form-select form-select-custom" required>
@@ -637,12 +744,70 @@ $customer['created_by'] = session('user_id');
                     </div>
                 </div>
 
+                <!-- Dropdown Input (Click par compact paginated table upar/neeche smartly open hoga) -->
                 <div class="row g-3 mb-3 select-search-container d-none">
                     <div class="col-12">
-                        <label class="form-label form-label-custom text-primary fw-bold">Search & Select Customer</label>
-                        <select class="form-select form-select-custom master-customer-select">
-                            <?= $customer_options_html; ?>
-                        </select>
+                        <label class="form-label form-label-custom text-primary fw-bold">Search &amp; Select Customer</label>
+                        <div class="custom-picker-dropdown">
+                            <button type="button" class="form-control form-control-custom picker-trigger d-flex justify-content-between align-items-center text-start w-100">
+                                <span class="picker-trigger-label text-muted text-truncate pe-2">Select customer from list...</span>
+                                <span class="picker-icon-slot flex-shrink-0">
+                                    <i class="fa-solid fa-chevron-down picker-chevron"></i>
+                                    <span class="dotted-spinner picker-trigger-spinner d-none" aria-hidden="true"></span>
+                                </span>
+                            </button>
+
+                            <div class="picker-dropdown-menu d-none">
+                                <!-- Toolbar: Left = Show entries, Right = Search (Max 10 chars) -->
+                                <div class="picker-toolbar">
+                                    <div class="picker-entries">
+                                        <span>Show</span>
+                                        <select class="form-select picker-per-page">
+                                            <option value="10" selected>10</option>
+                                            <option value="25">25</option>
+                                            <option value="50">50</option>
+                                            <option value="100">100</option>
+                                        </select>
+                                        <span>entries</span>
+                                    </div>
+
+                                    <div class="picker-search-box">
+                                        <i class="fa-solid fa-magnifying-glass picker-search-icon"></i>
+                                        <input type="text"
+                                               class="picker-search-input"
+                                               maxlength="10"
+                                               autocomplete="off"
+                                               placeholder="Search (max 10)...">
+                                    </div>
+                                </div>
+
+                                <!-- Table (3 columns only) -->
+                                <div class="picker-table-wrap">
+                                    <table class="table table-sm table-hover mb-0 picker-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Patient Name</th>
+                                                <th>Contact Name</th>
+                                                <th>Phone</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="picker-tbody">
+                                            <tr>
+                                                <td colspan="3" class="text-center py-3">
+                                                    <span class="dotted-spinner dotted-spinner-md"></span>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <!-- Footer: Showing info + Pagination -->
+                                <div class="picker-footer">
+                                    <div class="text-muted picker-info">Showing 0 to 0 of 0</div>
+                                    <ul class="pagination pagination-sm mb-0 picker-pagination"></ul>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -653,7 +818,7 @@ $customer['created_by'] = session('user_id');
                             data-lname="<?= html_escape($data['last_name'] ?? ''); ?>"
                             data-dphone="<?= html_escape($data['phone_number'] ?? ''); ?>">
                         <label class="form-label form-label-custom">Patient Name <span class="text-danger">*</span></label>
-                        <input type="text" name="first-name" id="first-name" class="form-control form-control-custom patient-input" value="<?= html_escape(($data['first_name'] ?? '')); ?>" required placeholder="Enter patient name">
+                        <input type="text" name="first-name" id="first-name" class="form-control form-control-custom patient-input" value="<?= html_escape($data['first_name'] ?? ''); ?>" required placeholder="Enter patient name">
                     </div>
                     <div class="col-md-4">
                         <div class="d-flex justify-content-between align-items-center mb-1">
@@ -677,8 +842,9 @@ $customer['created_by'] = session('user_id');
         }
     }
 
-
-
+    /**
+     * Update a customer and optional appointment.
+     */
     public function update($customer_id = null): void
     {
         $post_customer_id = $this->input->post('customer_id');
@@ -688,17 +854,16 @@ $customer['created_by'] = session('user_id');
         $contact_name     = $this->input->post('last-name');
         $phone_number     = $this->input->post('phone-number');
 
+        $target_customer_id = !empty($post_customer_id) ? $post_customer_id : $customer_id;
+
         $customer_data = [
+            'id'           => $target_customer_id,
             'first_name'   => $patient_name,
             'last_name'    => $contact_name,
             'phone_number' => $phone_number,
-            'updated_by' => session('user_id')
+            'updated_by'   => session('user_id')
         ];
 
-        $target_customer_id = !empty($post_customer_id) ? $post_customer_id : $customer_id;
-
-
-        $customer_data['id'] = $target_customer_id;
         $this->customers_model->save($customer_data);
 
         if (!empty($appointment_id)) {
@@ -709,17 +874,14 @@ $customer['created_by'] = session('user_id');
             $appointment_type = $this->input->post('appointment_type');
 
             if (!empty($start_date) && !empty($time_slot_input)) {
-
-               
                 if (strpos($time_slot_input, '-') !== false) {
                     $times = explode('-', $time_slot_input);
-                    $start_time_val = trim($times[0]); 
+                    $start_time_val = trim($times[0]);
                     $end_time_val   = trim($times[1]);
 
                     $start_datetime = $start_date . ' ' . $start_time_val . ':00';
                     $end_datetime   = $start_date . ' ' . $end_time_val . ':00';
                 } else {
-                   
                     $start_time_val = trim($time_slot_input);
                     $start_datetime = $start_date . ' ' . $start_time_val . ':00';
                     $end_datetime   = date('Y-m-d H:i:s', strtotime($start_datetime . ' +30 minutes'));
@@ -727,7 +889,6 @@ $customer['created_by'] = session('user_id');
 
                 $existing_appointment = $this->appointments_model->find($appointment_id);
 
-                
                 $appointment_data = array_merge($existing_appointment, [
                     'id'                => $appointment_id,
                     'id_users_provider' => $provider_id,
@@ -735,13 +896,14 @@ $customer['created_by'] = session('user_id');
                     'end_datetime'      => $end_datetime,
                     'status'            => $status,
                     'appointment_type'  => $appointment_type,
-                    'updated_by' => session('user_id'),
+                    'updated_by'        => session('user_id'),
                     'is_unavailability' => 0
                 ]);
 
                 $this->appointments_model->save($appointment_data);
             }
         }
+
         if ($this->input->is_ajax_request()) {
             $this->session->set_flashdata('success', 'Details updated successfully.');
             echo json_encode(['success' => true]);
@@ -770,7 +932,6 @@ $customer['created_by'] = session('user_id');
 
             $customer_id = request('customer_id');
 
-            // Validate customer_id is a positive integer
             if (empty($customer_id) || !filter_var($customer_id, FILTER_VALIDATE_INT) || $customer_id <= 0) {
                 throw new InvalidArgumentException('Invalid customer ID provided.');
             }
