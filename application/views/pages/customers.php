@@ -666,7 +666,11 @@ $th = function (string $key, string $label) use ($p): string {
                             </thead>
                             <tbody>
                                 <?php if (!empty($customers)): ?>
-                                    <?php $counter = $p['offset']; ?>
+                                    <?php 
+                                    $counter = $p['offset']; 
+                                    $can_delete = in_array(session('role_slug'), [DB_SLUG_ADMIN, DB_SLUG_PROVIDER], true)
+    && !cannot('delete', PRIV_CUSTOMERS);
+                                    ?>
                                     <?php foreach ($customers as $row): ?>
                                         <tr>
                                             <td class="ps-3 text-muted fw-semibold"><?= ++$counter; ?></td>
@@ -726,7 +730,7 @@ $th = function (string $key, string $label) use ($p): string {
                                                         <i class="fa-solid fa-pen-to-square"></i>
                                                     </button>
 
-                                                    <?php if (!cannot('delete', PRIV_CUSTOMERS)): ?>
+                                                    <?php if ($can_delete): ?>
                                                         <button type="button"
                                                             class="btn btn-light border text-danger btn-row-action delete-customer-btn"
                                                             data-customer-id="<?= $row['id']; ?>"
@@ -735,6 +739,7 @@ $th = function (string $key, string $label) use ($p): string {
                                                             <i class="fa-solid fa-trash-can"></i>
                                                         </button>
                                                     <?php endif; ?>
+
                                                 </div>
                                             </td>
                                         </tr>

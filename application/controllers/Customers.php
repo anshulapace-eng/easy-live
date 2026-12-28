@@ -921,9 +921,12 @@ class Customers extends EA_Controller
         try {
             method('post');
 
-            if (cannot('delete', PRIV_CUSTOMERS)) {
+            if (cannot('delete', PRIV_CUSTOMERS) ||
+                !in_array(session('role_slug'), [DB_SLUG_ADMIN, DB_SLUG_PROVIDER], true)
+            ) {
                 abort(403, 'Forbidden');
             }
+
 
             $user_id = session('user_id');
 
