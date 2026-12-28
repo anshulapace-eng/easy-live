@@ -808,138 +808,179 @@ class Calendar extends EA_Controller
      *
      * This method will return all the calendar events within a specified period.
      */
+        /**
+     * Get Calendar Events (Optimized Batch Queries - Zero N+1 Lag)
+     */
     public function get_calendar_appointments_for_table_view(): void
     {
         try {
             method('post');
 
-            $required_permissions = can('view', PRIV_APPOINTMENTS);
-
-            if (!$required_permissions) {
+            if (!can('view', PRIV_APPOINTMENTS)) {
                 throw new RuntimeException('You do not have the required permissions for this task.');
             }
 
             check('start_date', 'date');
             check('end_date', 'date');
 
-            $start_date = request('start_date') . ' 00:00:00';
+            $raw_start = request('start_date');$raw_end   = request('end_date');
+            $start_date =$raw_start . ' 00:00:00';
+            $end_date   =$raw_end . ' 23:59:59';
 
-            $end_date = request('end_date') . ' 23:59:59';
+            $user_id   = (int) session('user_id');$role_slug = session('role_slug');
 
-            $response = [
-                'appointments' => $this->appointments_model->get([
-                    'start_datetime >=' => $start_date,
-                    'end_datetime <=' => $end_date,
-                ]),
-                'unavailabilities' => $this->unavailabilities_model->get([
-                    'start_datetime >=' => $start_date,
-                    'end_datetime <=' => $end_date,
-                ]),
-            ];
-            
-            // --- Working Plan Exceptions Fetch Karein ---
-            $this->db->select('*');
-            $this->db->from('ea_working_plan_exceptions');
-            $this->db->where('start_date <=', request('end_date'));
-            $this->db->where('end_date >=', request('start_date'));
-            $response['working_plan_exceptions'] = $this->db->get()->result_array();
+            $secretary_providers = [];
+            if ($role_slug === DB_SLUG_SECRETARY) {$secretary = $this->secretaries_model->find($user_id);
+                $secretary_providers = array_map('intval',$secretary['providers'] ?? []);
+            }
 
-            foreach ($response['appointments'] as &$appointment) {
-                $appointment['provider'] = $this->providers_model->find($appointment['id_users_provider']);
-                $appointment['service'] = $this->services_model->find($appointment['id_services']);
-                $appointment['customer'] = $this->customers_model->find($appointment['id_users_customer']);
-                
-                if (!empty($appointment['patient_type'])) {
-                    $appointment['patient_type'] = ucfirst($appointment['patient_type']);
-                } else {
-                    $appointment['patient_type'] = ''; 
+            // 1. Fetch Appointments in Range
+            $appointments =$this->appointments_model->get([
+                'start_datetime >=' => $start_date,
+                'start_datetime <=' => $end_date,
+            ]);
+
+            // 2. Fetch Unavailabilities overlapping Range
+            $unavailabilities =$this->unavailabilities_model->get([
+                'start_datetime <=' => $end_date,
+                'end_datetime >='   => $start_date,
+            ]);
+
+            // Role-based filtering pehle hi kar dein taaki extra rows par lookup na ho
+            if ($role_slug === DB_SLUG_PROVIDER) {
+                $appointments = array_values(array_filter($appointments, static fn ($a) => (int)$a['id_users_provider'] === $user_id));$unavailabilities = array_values(array_filter($unavailabilities, static fn ($u) => (int) $u['id_users_provider'] ===$user_id));
+            } elseif ($role_slug === DB_SLUG_SECRETARY) {
+                $appointments = array_values(array_filter($appointments, static fn ($a) => in_array((int)$a['id_users_provider'], $secretary_providers, true)));$unavailabilities = array_values(array_filter($unavailabilities, static fn ($u) => in_array((int) $u['id_users_provider'],$secretary_providers, true)));
+            }
+
+            // 3. Batch IDs collect karein (N+1 queries khatam karne ke liye)
+            $user_ids    = [];
+            $service_ids = [];$creator_ids = [];
+
+            foreach ($appointments as$apt) {
+                if (!empty($apt['id_users_provider'])) {
+                    $user_ids[] = (int)$apt['id_users_provider'];
                 }
-                
-                if (!empty($appointment['created_by'])) {
-                    if ($appointment['created_by'] == $appointment['id_users_customer']) {
-                        $appointment['creator_name'] = 'Customer';
-                        $appointment['creator_role'] = 'Self Booked';
-                    } else {
-                        $creator = $this->db
-                            ->select('ea_users.first_name, ea_users.last_name, ea_roles.name AS role_name')
-                            ->from('ea_users')
-                            ->join('ea_roles', 'ea_roles.id = ea_users.id_roles', 'left')
-                            ->where('ea_users.id', $appointment['created_by'])
-                            ->get()
-                            ->row_array();
-                            
-                        $appointment['creator_name'] = $creator ? trim($creator['first_name']) : 'Unknown';
-                        $appointment['creator_role'] = $creator['role_name'] ?? 'Staff';
-                    }
-                } else {
-                    $provider_fname = $appointment['provider']['first_name'] ?? '';
-                    $appointment['creator_name'] = trim($provider_fname);
-                    $appointment['creator_role'] = 'Provider';
+                if (!empty($apt['id_users_customer'])) {
+                    $user_ids[] = (int)$apt['id_users_customer'];
+                }
+                if (!empty($apt['id_services'])) {
+                    $service_ids[] = (int)$apt['id_services'];
+                }
+                if (!empty($apt['created_by']) && (int) $apt['created_by'] !== (int)$apt['id_users_customer']) {
+                    $creator_ids[] = (int)$apt['created_by'];
                 }
             }
 
+            foreach ($unavailabilities as$unav) {
+                if (!empty($unav['id_users_provider'])) {
+                    $user_ids[] = (int)$unav['id_users_provider'];
+                }
+            }
+
+            $user_ids    = array_values(array_unique($user_ids));
+            $service_ids = array_values(array_unique($service_ids));
+            $creator_ids = array_values(array_unique($creator_ids));
+
+            // Single query for all Customers & Providers
+            $users_map = [];
+            if (!empty($user_ids)) {
+                $user_rows =$this->db
+                    ->select('id, first_name, last_name, email, phone_number, address, city, zip_code, timezone, language, notes')
+                    ->from('ea_users')
+                    ->where_in('id', $user_ids)
+                    ->get()
+                    ->result_array();
+
+                foreach ($user_rows as $u) {$users_map[(int) $u['id']] =$u;
+                }
+            }
+
+            // Single query for all Services
+            $services_map = [];
+            if (!empty($service_ids)) {
+                $service_rows =$this->db
+                    ->select('id, name, duration, price, currency, location')
+                    ->from('ea_services')
+                    ->where_in('id', $service_ids)
+                    ->get()
+                    ->result_array();
+
+                foreach ($service_rows as $s) {$services_map[(int) $s['id']] =$s;
+                }
+            }
+
+            // Single query for all Creators + Roles
+            $creators_map = [];
+            if (!empty($creator_ids)) {
+                $creator_rows =$this->db
+                    ->select('ea_users.id, ea_users.first_name, ea_users.last_name, ea_roles.name AS role_name')
+                    ->from('ea_users')
+                    ->join('ea_roles', 'ea_roles.id = ea_users.id_roles', 'left')
+                    ->where_in('ea_users.id', $creator_ids)
+                    ->get()
+                    ->result_array();
+
+                foreach ($creator_rows as $c) {$creators_map[(int) $c['id']] =$c;
+                }
+            }
+
+            // Fast O(1) memory mapping
+            foreach ($appointments as &$appointment) {
+                $prov_id = (int) ($appointment['id_users_provider'] ?? 0);
+                $cust_id = (int) ($appointment['id_users_customer'] ?? 0);
+                $serv_id = (int) ($appointment['id_services'] ?? 0);
+
+                $appointment['provider'] =$users_map[$prov_id] ?? ['id' =>$prov_id, 'first_name' => '', 'last_name' => ''];
+                $appointment['customer'] =$users_map[$cust_id] ?? ['id' =>$cust_id, 'first_name' => '', 'last_name' => ''];
+                $appointment['service']  =$services_map[$serv_id] ?? ['id' =>$serv_id, 'name' => ''];
+
+                $appointment['patient_type'] = !empty($appointment['patient_type'])
+                    ? ucfirst($appointment['patient_type'])
+                    : '';
+
+                if (!empty($appointment['created_by'])) {
+                    if ((int) $appointment['created_by'] ===$cust_id) {
+                        $appointment['creator_name'] = 'Customer';$appointment['creator_role'] = 'Self Booked';
+                    } else {
+                        $creator = $creators_map[(int)$appointment['created_by']] ?? null;
+                        $appointment['creator_name'] = $creator ? trim($creator['first_name']) : 'Unknown';
+                        $appointment['creator_role'] =$creator['role_name'] ?? 'Staff';
+                    }
+                } else {
+                    $appointment['creator_name'] = trim($appointment['provider']['first_name'] ?? '');$appointment['creator_role'] = 'Provider';
+                }
+            }
             unset($appointment);
 
-            $user_id = session('user_id');
-
-            $role_slug = session('role_slug');
-
-            // If the current user is a provider he must only see his own appointments.
-            if ($role_slug === DB_SLUG_PROVIDER) {
-                foreach ($response['appointments'] as $index => $appointment) {
-                    if ((int) $appointment['id_users_provider'] !== (int) $user_id) {
-                        unset($response['appointments'][$index]);
-                    }
-                }
-
-                $response['appointments'] = array_values($response['appointments']);
-
-                foreach ($response['unavailabilities'] as $index => $unavailability) {
-                    if ((int) $unavailability['id_users_provider'] !== (int) $user_id) {
-                        unset($response['unavailabilities'][$index]);
-                    }
-                }
-
-                $response['unavailabilities'] = array_values($response['unavailabilities']);
+            foreach ($unavailabilities as &$unavailability) {
+                $prov_id = (int) ($unavailability['id_users_provider'] ?? 0);
+                $unavailability['provider'] =$users_map[$prov_id] ?? ['id' =>$prov_id, 'first_name' => '', 'last_name' => ''];
             }
-
-            // If the current user is a secretary he must only see the appointments of his providers.
-            if ($role_slug === DB_SLUG_SECRETARY) {
-                $providers = $this->secretaries_model->find($user_id)['providers'];
-
-                foreach ($response['appointments'] as $index => $appointment) {
-                    if (!in_array((int) $appointment['id_users_provider'], $providers)) {
-                        unset($response['appointments'][$index]);
-                    }
-                }
-
-                $response['appointments'] = array_values($response['appointments']);
-
-                foreach ($response['unavailabilities'] as $index => $unavailability) {
-                    if (!in_array((int) $unavailability['id_users_provider'], $providers)) {
-                        unset($response['unavailabilities'][$index]);
-                    }
-                }
-
-                $response['unavailabilities'] = array_values($response['unavailabilities']);
-            }
-
-            foreach ($response['unavailabilities'] as &$unavailability) {
-                $unavailability['provider'] = $this->providers_model->find($unavailability['id_users_provider']);
-            }
-
             unset($unavailability);
 
-            // Add blocked periods to the response.
-            $start_date = request('start_date');
-            $end_date = request('end_date');
-            $response['blocked_periods'] = $this->blocked_periods_model->get_for_period($start_date, $end_date);
+            // 4. Working Plan Exceptions & Blocked Periods
+            $working_plan_exceptions =$this->db
+                ->select('*')
+                ->from('ea_working_plan_exceptions')
+                ->where('start_date <=', $raw_end)
+                ->where('end_date >=', $raw_start)
+                ->get()
+                ->result_array();
 
-            json_response($response);
+            $blocked_periods =$this->blocked_periods_model->get_for_period($raw_start,$raw_end);
+
+            json_response([
+                'appointments'            => $appointments,
+                'unavailabilities'        => $unavailabilities,
+                'working_plan_exceptions' => $working_plan_exceptions,
+                'blocked_periods'         => $blocked_periods,
+            ]);
         } catch (Throwable $e) {
             json_exception($e);
         }
     }
+
 
     /**
      * Get the registered appointments for the given date period and record.
