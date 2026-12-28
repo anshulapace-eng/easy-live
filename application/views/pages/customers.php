@@ -9,6 +9,9 @@
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 <link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet" />
 
+<!-- Litepicker CSS (Modern Dual Calendar with Independent Arrows) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/litepicker/dist/css/litepicker.css" />
+
 <style>
     body {
         font-family: 'Inter', sans-serif;
@@ -41,11 +44,73 @@
         color: #334155 !important;
         height: 32px !important;
         padding: 4px 10px !important;
+        background-color: #ffffff !important;
     }
     .filter-control:focus {
         border-color: #3b82f6 !important;
         box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.14) !important;
     }
+
+    /* Dual-Calendar Date Range Input */
+    .daterange-wrap {
+        position: relative;
+    }
+    .daterange-wrap .daterange-icon {
+        position: absolute;
+        left: 9px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 11.5px;
+        color: #64748b;
+        pointer-events: none;
+    }
+    .daterange-wrap .daterange-input {
+        padding-left: 28px !important;
+        cursor: pointer;
+    }
+
+    /* Litepicker Modern Styling */
+    .litepicker {
+        font-family: 'Inter', sans-serif !important;
+        border-radius: 10px !important;
+        box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16) !important;
+        border: 1px solid #cbd5e1 !important;
+    }
+    .litepicker .container__months .month-item-header {
+        padding: 8px 6px !important;
+    }
+    .litepicker .container__months .month-item-header .button-previous-month,
+    .litepicker .container__months .month-item-header .button-next-month {
+        cursor: pointer;
+        border-radius: 6px;
+        padding: 4px 8px;
+        color: #334155 !important;
+    }
+    .litepicker .container__months .month-item-header .button-previous-month:hover,
+    .litepicker .container__months .month-item-header .button-next-month:hover {
+        background: #f1f5f9 !important;
+    }
+    .litepicker .container__days .day-item.is-start-date,
+    .litepicker .container__days .day-item.is-end-date {
+        background-color: #3b82f6 !important;
+        color: #ffffff !important;
+    }
+    .litepicker .container__days .day-item.is-in-range {
+        background-color: #eff6ff !important;
+        color: #1e293b !important;
+    }
+    .litepicker .container__footer .button-apply {
+        background-color: #3b82f6 !important;
+        border-radius: 6px !important;
+        padding: 5px 14px !important;
+        font-weight: 600;
+    }
+    .litepicker .container__footer .button-cancel {
+        border-radius: 6px !important;
+        padding: 5px 12px !important;
+    }
+
+    /* ================= MODERN SEGMENTED QUICK-DATE PILLS ================= */
     .filter-footer {
         border-top: 1px solid #e2e8f0;
         margin-top: 12px;
@@ -54,25 +119,149 @@
         flex-wrap: wrap;
         justify-content: space-between;
         align-items: center;
-        gap: 8px;
+        gap: 10px;
+    }
+    .quick-date-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+    }
+    .quick-date-group {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 3px 4px 3px 8px;
+    }
+    .quick-group-label {
+        font-size: 11px;
+        font-weight: 600;
+        color: #475569;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        white-space: nowrap;
+    }
+    .quick-group-label i {
+        font-size: 10.5px;
+        color: #3b82f6;
+    }
+    .quick-pill-track {
+        display: inline-flex;
+        align-items: center;
+        background: #e2e8f0;
+        border-radius: 6px;
+        padding: 2px;
+        gap: 2px;
     }
     .quick-date-btn {
         font-size: 11px;
-        padding: 3px 9px;
-        border-radius: 6px;
-        border: 1px solid #cbd5e1;
-        background: #ffffff;
+        font-weight: 500;
+        padding: 3px 8px;
+        border-radius: 5px;
+        border: none;
+        background: transparent;
         color: #475569;
+        line-height: 1.2;
         transition: all 0.15s ease;
+        white-space: nowrap;
     }
     .quick-date-btn:hover {
-        background: #f1f5f9;
-        color: #1e293b;
+        color: #0f172a;
+        background: rgba(255, 255, 255, 0.6);
     }
     .quick-date-btn.active {
-        background-color: #3b82f6;
-        border-color: #3b82f6;
-        color: #ffffff;
+        background: #ffffff;
+        color: #2563eb;
+        font-weight: 600;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
+    }
+
+    /* ================= MODERN TABLE LOADER (PROGRESS BAR + FROSTED OVERLAY) ================= */
+    .table-loader-host {
+        position: relative;
+        min-height: 140px;
+    }
+    .table-top-progress {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        border-radius: 10px 10px 0 0;
+        overflow: hidden;
+        background: rgba(59, 130, 246, 0.12);
+        z-index: 22;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.18s ease;
+    }
+    .table-top-progress.active {
+        opacity: 1;
+    }
+    .table-top-progress::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -40%;
+        width: 40%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, #3b82f6, #2563eb, transparent);
+        animation: topBarSlide 1.05s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+    @keyframes topBarSlide {
+        0%   { left: -40%; }
+        100% { left: 100%; }
+    }
+
+    .table-loader-overlay {
+        position: absolute;
+        inset: 0;
+        z-index: 20;
+        background: rgba(255, 255, 255, 0.68);
+        backdrop-filter: blur(2px);
+        -webkit-backdrop-filter: blur(2px);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity 0.18s ease, visibility 0.18s ease;
+    }
+    .table-loader-overlay.active {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: all;
+    }
+    .table-loader-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 999px;
+        padding: 8px 16px;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.10);
+        font-size: 12px;
+        font-weight: 600;
+        color: #1e293b;
+    }
+    .modern-ring-spinner {
+        width: 16px;
+        height: 16px;
+        border: 2.5px solid #dbeafe;
+        border-top-color: #2563eb;
+        border-radius: 50%;
+        animation: ringSpin 0.65s linear infinite;
+        flex-shrink: 0;
+    }
+    @keyframes ringSpin {
+        to { transform: rotate(360deg); }
     }
 
     /* 10 rows tak no vertical scroll, 10 se zyada par vertical scroll active */
@@ -194,10 +383,6 @@
     }
     .sort-icon.active {
         color: #3b82f6;
-    }
-    .table-loading {
-        opacity: 0.55;
-        pointer-events: none;
     }
     .pagination .page-item.active .page-link {
         background-color: #3b82f6 !important;
@@ -497,15 +682,25 @@
 
 <?php
 $filters = $filters ?? [
-    'provider_id' => '',
-    'appt_status' => '',
-    'created_by'  => '',
-    'from_date'   => '',
-    'to_date'     => '',
-    'search'      => '',
+    'provider_id'       => '',
+    'appt_status'       => '',
+    'created_by'        => '',
+    'from_date'         => '',
+    'to_date'           => '',
+    'created_from_date' => '',
+    'created_to_date'   => '',
+    'search'            => '',
 ];
 $filter_providers = $filter_providers ?? [];
 $filter_creators  = $filter_creators ?? [];
+
+$appt_range_display = (!empty($filters['from_date']) && !empty($filters['to_date']))
+    ? date('d M Y', strtotime($filters['from_date'])) . ' - ' . date('d M Y', strtotime($filters['to_date']))
+    : '';
+
+$created_range_display = (!empty($filters['created_from_date']) && !empty($filters['created_to_date']))
+    ? date('d M Y', strtotime($filters['created_from_date'])) . ' - ' . date('d M Y', strtotime($filters['created_to_date']))
+    : '';
 
 $th = function (string $key, string $label) use ($p): string {
     $active = ($p['sort_by'] === $key);
@@ -542,7 +737,7 @@ $th = function (string $key, string $label) use ($p): string {
         </div>
     </div>
 
-    <!-- Alag Filter Section (Upar) -->
+    <!-- Top Filter Section -->
     <div class="row mb-3">
         <div class="col-12">
             <div class="card filter-card">
@@ -588,28 +783,61 @@ $th = function (string $key, string $label) use ($p): string {
                                 </option>
                             <?php endforeach; ?>
                         </select>
-
                     </div>
 
-                    <div class="col-6 col-md-6 col-lg">
-                        <label for="filterFromDate" class="filter-label">Appt. From Date</label>
-                        <input type="date" id="filterFromDate" class="form-control filter-control" value="<?= html_escape($filters['from_date']) ?>">
+                    <!-- Appointment Date Range (Single Input -> Dual Calendar with Independent Arrows) -->
+                    <div class="col-12 col-sm-6 col-md-6 col-lg">
+                        <label for="apptDateRange" class="filter-label">Appt. Date Range</label>
+                        <div class="daterange-wrap">
+                            <i class="fa-regular fa-calendar daterange-icon"></i>
+                            <input type="text" id="apptDateRange" class="form-control filter-control daterange-input"
+                                value="<?= html_escape($appt_range_display) ?>" placeholder="From - To Date" readonly autocomplete="off">
+                            <input type="hidden" id="filterFromDate" value="<?= html_escape($filters['from_date']) ?>">
+                            <input type="hidden" id="filterToDate" value="<?= html_escape($filters['to_date']) ?>">
+                        </div>
                     </div>
 
-                    <div class="col-6 col-md-6 col-lg">
-                        <label for="filterToDate" class="filter-label">Appt. To Date</label>
-                        <input type="date" id="filterToDate" class="form-control filter-control" value="<?= html_escape($filters['to_date']) ?>">
+                    <!-- Created Date Range (Single Input -> Dual Calendar with Independent Arrows) -->
+                    <div class="col-12 col-sm-6 col-md-6 col-lg">
+                        <label for="createdDateRange" class="filter-label">Created Date Range</label>
+                        <div class="daterange-wrap">
+                            <i class="fa-regular fa-calendar-plus daterange-icon"></i>
+                            <input type="text" id="createdDateRange" class="form-control filter-control daterange-input"
+                                value="<?= html_escape($created_range_display) ?>" placeholder="From - To Date" readonly autocomplete="off">
+                            <input type="hidden" id="filterCreatedFromDate" value="<?= html_escape($filters['created_from_date']) ?>">
+                            <input type="hidden" id="filterCreatedToDate" value="<?= html_escape($filters['created_to_date']) ?>">
+                        </div>
                     </div>
                 </div>
 
-                <!-- Border Top ke neeche: Left = Quick Date, Right = Reset & Search Button -->
+                <!-- Compact Single-Row Segmented Quick Dates + Reset/Search -->
                 <div class="filter-footer">
-                    <div class="d-flex flex-wrap align-items-center gap-1">
-                        <span class="text-muted me-1" style="font-size: 11px; font-weight: 600;">Quick Date:</span>
-                        <button type="button" class="quick-date-btn" data-days="0">Today</button>
-                        <button type="button" class="quick-date-btn" data-days="6">Last 7 Days</button>
-                        <button type="button" class="quick-date-btn" data-days="29">Last 30 Days</button>
-                        <button type="button" class="quick-date-btn" data-days="all">All Time</button>
+                    <div class="quick-date-bar">
+                        <!-- Appointment Quick Date -->
+                        <div class="quick-date-group">
+                            <span class="quick-group-label">
+                                <i class="fa-regular fa-calendar"></i> Appt
+                            </span>
+                            <div class="quick-pill-track">
+                                <button type="button" class="quick-date-btn" data-target="appt" data-days="0">Today</button>
+                                <button type="button" class="quick-date-btn" data-target="appt" data-days="6">7D</button>
+                                <button type="button" class="quick-date-btn" data-target="appt" data-days="29">30D</button>
+                                <button type="button" class="quick-date-btn" data-target="appt" data-days="all">All</button>
+                            </div>
+                        </div>
+
+                        <!-- Created Quick Date -->
+                        <div class="quick-date-group">
+                            <span class="quick-group-label">
+                                <i class="fa-regular fa-clock"></i> Created
+                            </span>
+                            <div class="quick-pill-track">
+                                <button type="button" class="quick-date-btn" data-target="created" data-days="0">Today</button>
+                                <button type="button" class="quick-date-btn" data-target="created" data-days="6">7D</button>
+                                <button type="button" class="quick-date-btn" data-target="created" data-days="29">30D</button>
+                                <button type="button" class="quick-date-btn" data-target="created" data-days="all">All</button>
+                            </div>
+                        </div>
                     </div>
 
                     <div class="d-flex align-items-center gap-2 filter-footer-actions">
@@ -648,152 +876,162 @@ $th = function (string $key, string $label) use ($p): string {
                     </div>
                 </div>
 
-                <!-- AJAX Replaceable Container -->
-                <div id="customersContainer">
-                    <div class="table-scroll-box <?= count($customers) > 10 ? 'scroll-y-active' : '' ?>">
-                        <table id="customersTable" class="table table-striped table-hover w-100">
-                            <thead>
-                                <tr>
-                                    <th class="ps-3">S.No</th>
-                                    <?= $th('patient', 'Patient Name') ?>
-                                    <?= $th('contact', 'Contact Name') ?>
-                                    <?= $th('phone', 'Phone') ?>
-                                    <?= $th('provider', 'Assigned Provider') ?>
-                                    <?= $th('appt', 'Appointment Date & Time') ?>
-                                    <?= $th('created', 'Created By') ?>
-                                    <th class="pe-3 text-center" style="width: 85px;">Action</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <?php if (!empty($customers)): ?>
-                                    <?php 
-                                    $counter = $p['offset']; 
-                                    $can_delete = in_array(session('role_slug'), [DB_SLUG_ADMIN, DB_SLUG_PROVIDER], true)
-    && !cannot('delete', PRIV_CUSTOMERS);
-                                    ?>
-                                    <?php foreach ($customers as $row): ?>
-                                        <tr>
-                                            <td class="ps-3 text-muted fw-semibold"><?= ++$counter; ?></td>
-                                            <td>
-                                                <div class="fw-medium text-dark"><?= html_escape($row['first_name'] ?? ''); ?></div>
-                                                <?php if (!empty($row['email'])): ?>
-                                                    <div class="row-subtext"><?= html_escape($row['email']); ?></div>
-                                                <?php endif; ?>
-                                            </td>
-                                            <td>
-                                                <div class="fw-medium text-dark"><?= html_escape($row['last_name'] ?? ''); ?></div>
-                                            </td>
-                                            <td><span><?= html_escape($row['phone_number'] ?? 'N/A'); ?></span></td>
-                                            <td>
-                                                <?php if (!empty($row['provider_first_name'])): ?>
-                                                    <?= html_escape($row['provider_first_name'] . ' ' . $row['provider_last_name']); ?>
-                                                <?php else: ?>
-                                                    <span class="text-muted fst-italic">Unassigned</span>
-                                                <?php endif; ?>
-                                            </td>
-                                            <td>
-                                                <?php if (!empty($row['start_datetime'])): ?>
-                                                    <div>
-                                                        <?= date('d M Y', strtotime($row['start_datetime'])); ?> |
-                                                        <?= date('h:i A', strtotime($row['start_datetime'])); ?>
-                                                        <?php if (!empty($row['end_datetime'])): ?>
-                                                            - <?= date('h:i A', strtotime($row['end_datetime'])); ?>
-                                                        <?php endif; ?>
-                                                    </div>
-                                                    <div class="row-subtext">(<?= html_escape($row['appointment_status']); ?>)</div>
-                                                <?php else: ?>
-                                                    <span class="text-muted fst-italic">No Appointment</span>
-                                                <?php endif; ?>
-                                            </td>
-                                            <td>
-                                                <?php if (!empty($row['created_by'])): ?>
-                                                    <div>
-                                                        <?php if ((int) $row['created_by'] === (int) $row['id']): ?>
-                                                            <span class="badge bg-info text-dark" style="font-size: 9.5px; padding: 2px 5px;">Patient (Online)</span>
-                                                        <?php elseif (!empty($row['creator_first_name'])): ?>
-                                                            <?= html_escape($row['creator_first_name']); ?>
-                                                        <?php else: ?>
-                                                            <span class="text-muted">Staff ID: <?= $row['created_by']; ?></span>
-                                                        <?php endif; ?>
-                                                    </div>
-                                                    <?php if (!empty($row['create_datetime'])): ?>
-                                                        <div class="row-subtext"><?= date('d M Y, h:i A', strtotime($row['create_datetime'])); ?></div>
-                                                    <?php endif; ?>
-                                                <?php endif; ?>
-                                            </td>
-                                            <td class="pe-3 text-center">
-                                                <div class="d-inline-flex align-items-center gap-1">
-                                                    <button type="button"
-                                                        class="btn btn-light border text-primary btn-row-action edit-customer-btn"
-                                                        data-customer-id="<?= $row['id']; ?>"
-                                                        title="Edit Customer">
-                                                        <i class="fa-solid fa-pen-to-square"></i>
-                                                    </button>
-
-                                                    <?php if ($can_delete): ?>
-                                                        <button type="button"
-                                                            class="btn btn-light border text-danger btn-row-action delete-customer-btn"
-                                                            data-customer-id="<?= $row['id']; ?>"
-                                                            data-customer-name="<?= html_escape(trim(($row['first_name'] ?? '') . ' ' . ($row['last_name'] ?? ''))); ?>"
-                                                            title="Delete Customer">
-                                                            <i class="fa-solid fa-trash-can"></i>
-                                                        </button>
-                                                    <?php endif; ?>
-
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    <?php endforeach; ?>
-                                <?php else: ?>
-                                    <tr>
-                                        <td colspan="8" class="text-center text-muted py-4">No customers found.</td>
-                                    </tr>
-                                <?php endif; ?>
-                            </tbody>
-                        </table>
+                <!-- Table Loader Host (Overlay + Top Progress Bar stays intact across AJAX updates) -->
+                <div class="table-loader-host">
+                    <div id="tableTopProgress" class="table-top-progress"></div>
+                    <div id="tableLoaderOverlay" class="table-loader-overlay" aria-live="polite">
+                        <div class="table-loader-pill">
+                            <span class="modern-ring-spinner"></span>
+                            <span>Loading customers...</span>
+                        </div>
                     </div>
 
-                    <!-- Pagination Footer -->
-                    <div class="d-flex flex-wrap justify-content-between align-items-center mt-3 gap-2">
-                        <div class="small text-muted" style="font-size: 11.5px;">
-                            Showing <strong><?= $p['from'] ?></strong> to <strong><?= $p['to'] ?></strong> of <strong><?= $p['total_rows'] ?></strong> entries
+                    <!-- AJAX Replaceable Container -->
+                    <div id="customersContainer">
+                        <div class="table-scroll-box <?= count($customers) > 10 ? 'scroll-y-active' : '' ?>">
+                            <table id="customersTable" class="table table-striped table-hover w-100">
+                                <thead>
+                                    <tr>
+                                        <th class="ps-3">S.No</th>
+                                        <?= $th('patient', 'Patient Name') ?>
+                                        <?= $th('contact', 'Contact Name') ?>
+                                        <?= $th('phone', 'Phone') ?>
+                                        <?= $th('provider', 'Assigned Provider') ?>
+                                        <?= $th('appt', 'Appointment Date & Time') ?>
+                                        <?= $th('created', 'Created By') ?>
+                                        <th class="pe-3 text-center" style="width: 85px;">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <?php if (!empty($customers)): ?>
+                                        <?php
+                                        $counter    = $p['offset'];
+                                        $can_delete = in_array(session('role_slug'), [DB_SLUG_ADMIN, DB_SLUG_PROVIDER], true)
+                                            && !cannot('delete', PRIV_CUSTOMERS);
+                                        ?>
+                                        <?php foreach ($customers as $row): ?>
+                                            <tr>
+                                                <td class="ps-3 text-muted fw-semibold"><?= ++$counter; ?></td>
+                                                <td>
+                                                    <div class="fw-medium text-dark"><?= html_escape($row['first_name'] ?? ''); ?></div>
+                                                    <?php if (!empty($row['email'])): ?>
+                                                        <div class="row-subtext"><?= html_escape($row['email']); ?></div>
+                                                    <?php endif; ?>
+                                                </td>
+                                                <td>
+                                                    <div class="fw-medium text-dark"><?= html_escape($row['last_name'] ?? ''); ?></div>
+                                                </td>
+                                                <td><span><?= html_escape($row['phone_number'] ?? 'N/A'); ?></span></td>
+                                                <td>
+                                                    <?php if (!empty($row['provider_first_name'])): ?>
+                                                        <?= html_escape($row['provider_first_name'] . ' ' . $row['provider_last_name']); ?>
+                                                    <?php else: ?>
+                                                        <span class="text-muted fst-italic">Unassigned</span>
+                                                    <?php endif; ?>
+                                                </td>
+                                                <td>
+                                                    <?php if (!empty($row['start_datetime'])): ?>
+                                                        <div>
+                                                            <?= date('d M Y', strtotime($row['start_datetime'])); ?> |
+                                                            <?= date('h:i A', strtotime($row['start_datetime'])); ?>
+                                                            <?php if (!empty($row['end_datetime'])): ?>
+                                                                - <?= date('h:i A', strtotime($row['end_datetime'])); ?>
+                                                            <?php endif; ?>
+                                                        </div>
+                                                        <div class="row-subtext">(<?= html_escape($row['appointment_status']); ?>)</div>
+                                                    <?php else: ?>
+                                                        <span class="text-muted fst-italic">No Appointment</span>
+                                                    <?php endif; ?>
+                                                </td>
+                                                <td>
+                                                    <?php if (!empty($row['created_by'])): ?>
+                                                        <div>
+                                                            <?php if ((int) $row['created_by'] === (int) $row['id']): ?>
+                                                                <span class="badge bg-info text-dark" style="font-size: 9.5px; padding: 2px 5px;">Patient (Online)</span>
+                                                            <?php elseif (!empty($row['creator_first_name'])): ?>
+                                                                <?= html_escape($row['creator_first_name']); ?>
+                                                            <?php else: ?>
+                                                                <span class="text-muted">Staff ID: <?= $row['created_by']; ?></span>
+                                                            <?php endif; ?>
+                                                        </div>
+                                                        <?php if (!empty($row['create_datetime'])): ?>
+                                                            <div class="row-subtext"><?= date('d M Y, h:i A', strtotime($row['create_datetime'])); ?></div>
+                                                        <?php endif; ?>
+                                                    <?php endif; ?>
+                                                </td>
+                                                <td class="pe-3 text-center">
+                                                    <div class="d-inline-flex align-items-center gap-1">
+                                                        <button type="button"
+                                                            class="btn btn-light border text-primary btn-row-action edit-customer-btn"
+                                                            data-customer-id="<?= $row['id']; ?>"
+                                                            title="Edit Customer">
+                                                            <i class="fa-solid fa-pen-to-square"></i>
+                                                        </button>
+
+                                                        <?php if ($can_delete): ?>
+                                                            <button type="button"
+                                                                class="btn btn-light border text-danger btn-row-action delete-customer-btn"
+                                                                data-customer-id="<?= $row['id']; ?>"
+                                                                data-customer-name="<?= html_escape(trim(($row['first_name'] ?? '') . ' ' . ($row['last_name'] ?? ''))); ?>"
+                                                                title="Delete Customer">
+                                                                <i class="fa-solid fa-trash-can"></i>
+                                                            </button>
+                                                        <?php endif; ?>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        <?php endforeach; ?>
+                                    <?php else: ?>
+                                        <tr>
+                                            <td colspan="8" class="text-center text-muted py-4">No customers found.</td>
+                                        </tr>
+                                    <?php endif; ?>
+                                </tbody>
+                            </table>
                         </div>
 
-                        <?php if ($p['total_pages'] > 1): ?>
-                            <?php
-                                $start = max(1, $p['page'] - 2);
-                                $end   = min($p['total_pages'], $p['page'] + 2);
-                            ?>
-                            <ul class="pagination pagination-sm mb-0">
-                                <li class="page-item <?= $p['page'] <= 1 ? 'disabled' : '' ?>">
-                                    <a class="page-link" href="#" data-page="<?= $p['page'] - 1 ?>">Previous</a>
-                                </li>
+                        <!-- Pagination Footer -->
+                        <div class="d-flex flex-wrap justify-content-between align-items-center mt-3 gap-2">
+                            <div class="small text-muted" style="font-size: 11.5px;">
+                                Showing <strong><?= $p['from'] ?></strong> to <strong><?= $p['to'] ?></strong> of <strong><?= $p['total_rows'] ?></strong> entries
+                            </div>
 
-                                <?php if ($start > 1): ?>
-                                    <li class="page-item"><a class="page-link" href="#" data-page="1">1</a></li>
-                                    <?php if ($start > 2): ?>
-                                        <li class="page-item disabled"><span class="page-link">...</span></li>
-                                    <?php endif; ?>
-                                <?php endif; ?>
-
-                                <?php for ($i = $start; $i <= $end; $i++): ?>
-                                    <li class="page-item <?= $i === $p['page'] ? 'active' : '' ?>">
-                                        <a class="page-link" href="#" data-page="<?= $i ?>"><?= $i ?></a>
+                            <?php if ($p['total_pages'] > 1): ?>
+                                <?php
+                                    $start = max(1, $p['page'] - 2);
+                                    $end   = min($p['total_pages'], $p['page'] + 2);
+                                ?>
+                                <ul class="pagination pagination-sm mb-0">
+                                    <li class="page-item <?= $p['page'] <= 1 ? 'disabled' : '' ?>">
+                                        <a class="page-link" href="#" data-page="<?= $p['page'] - 1 ?>">Previous</a>
                                     </li>
-                                <?php endfor; ?>
 
-                                <?php if ($end < $p['total_pages']): ?>
-                                    <?php if ($end < $p['total_pages'] - 1): ?>
-                                        <li class="page-item disabled"><span class="page-link">...</span></li>
+                                    <?php if ($start > 1): ?>
+                                        <li class="page-item"><a class="page-link" href="#" data-page="1">1</a></li>
+                                        <?php if ($start > 2): ?>
+                                            <li class="page-item disabled"><span class="page-link">...</span></li>
+                                        <?php endif; ?>
                                     <?php endif; ?>
-                                    <li class="page-item"><a class="page-link" href="#" data-page="<?= $p['total_pages'] ?>"><?= $p['total_pages'] ?></a></li>
-                                <?php endif; ?>
 
-                                <li class="page-item <?= $p['page'] >= $p['total_pages'] ? 'disabled' : '' ?>">
-                                    <a class="page-link" href="#" data-page="<?= $p['page'] + 1 ?>">Next</a>
-                                </li>
-                            </ul>
-                        <?php endif; ?>
+                                    <?php for ($i = $start; $i <= $end; $i++): ?>
+                                        <li class="page-item <?= $i === $p['page'] ? 'active' : '' ?>">
+                                            <a class="page-link" href="#" data-page="<?= $i ?>"><?= $i ?></a>
+                                        </li>
+                                    <?php endfor; ?>
+
+                                    <?php if ($end < $p['total_pages']): ?>
+                                        <?php if ($end < $p['total_pages'] - 1): ?>
+                                            <li class="page-item disabled"><span class="page-link">...</span></li>
+                                        <?php endif; ?>
+                                        <li class="page-item"><a class="page-link" href="#" data-page="<?= $p['total_pages'] ?>"><?= $p['total_pages'] ?></a></li>
+                                    <?php endif; ?>
+
+                                    <li class="page-item <?= $p['page'] >= $p['total_pages'] ? 'disabled' : '' ?>">
+                                        <a class="page-link" href="#" data-page="<?= $p['page'] + 1 ?>">Next</a>
+                                    </li>
+                                </ul>
+                            <?php endif; ?>
+                        </div>
                     </div>
                 </div>
 
@@ -916,6 +1154,7 @@ $th = function (string $key, string $label) use ($p): string {
 
 <?php section('scripts'); ?>
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/litepicker/dist/litepicker.js"></script>
 
 <script>
     $(document).ready(function() {
@@ -948,13 +1187,6 @@ $th = function (string $key, string $label) use ($p): string {
                 .replace(/'/g, '&#039;');
         }
 
-        function formatLocalYMD(dateObj) {
-            const y = dateObj.getFullYear();
-            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
-            const d = String(dateObj.getDate()).padStart(2, '0');
-            return `${y}-${m}-${d}`;
-        }
-
         function showAjaxAlert(type, message) {
             const icon = type === 'success' ? 'fa-circle-check' : 'fa-circle-exclamation';
             const html = `
@@ -965,6 +1197,94 @@ $th = function (string $key, string $label) use ($p): string {
             $('#ajax-alert-container').html(html);
             setTimeout(() => $('#ajax-alert-container .alert').fadeOut(200, function() { $(this).remove(); }), 5000);
         }
+
+        // ================= TABLE LOADER TOGGLE =================
+        function setTableLoading(isLoading) {
+            const $overlay  = $('#tableLoaderOverlay');
+            const $progress = $('#tableTopProgress');
+            const $searchBtn = $('#applyFilterBtn');
+
+            if (isLoading) {
+                $overlay.addClass('active');
+                $progress.addClass('active');
+                $searchBtn.prop('disabled', true).html('<i class="fa-solid fa-spinner fa-spin me-1"></i> Searching...');
+            } else {
+                $overlay.removeClass('active');
+                $progress.removeClass('active');
+                $searchBtn.prop('disabled', false).html('<i class="fa-solid fa-magnifying-glass me-1"></i> Search');
+            }
+        }
+
+        // ================= DUAL-CALENDAR LITEPICKER (INDEPENDENT ARROWS) =================
+        function formatYMD(dateObj) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function formatDisplayDate(dateObj) {
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${d} ${months[dateObj.getMonth()]} ${dateObj.getFullYear()}`;
+        }
+
+        function initSplitDualPicker(inputSelector, fromSelector, toSelector, quickTarget) {
+            const inputEl  = document.querySelector(inputSelector);
+            const initFrom = $(fromSelector).val();
+            const initTo   = $(toSelector).val();
+
+            const picker = new Litepicker({
+                element: inputEl,
+                singleMode: false,
+                numberOfMonths: 2,
+                numberOfColumns: 2,
+                splitView: true, // Left aur Right dono calendars ke apne alag < aur > arrows
+                autoApply: false,
+                format: 'DD MMM YYYY',
+                dropdowns: {
+                    minYear: 2020,
+                    maxYear: new Date().getFullYear() + 5,
+                    months: true,
+                    years: true
+                },
+                buttonText: {
+                    apply: 'Apply',
+                    cancel: 'Clear',
+                    previousMonth: '<i class="fa-solid fa-chevron-left"></i>',
+                    nextMonth: '<i class="fa-solid fa-chevron-right"></i>'
+                },
+                setup: function(p) {
+                    p.on('button:apply', function(date1, date2) {
+                        if (date1 && date2) {
+                            const d1 = date1.dateInstance;
+                            const d2 = date2.dateInstance;
+                            $(fromSelector).val(formatYMD(d1));
+                            $(toSelector).val(formatYMD(d2));
+                            $(inputSelector).val(formatDisplayDate(d1) + ' - ' + formatDisplayDate(d2));
+                            $(`.quick-date-btn[data-target="${quickTarget}"]`).removeClass('active');
+                        }
+                    });
+
+                    p.on('button:cancel', function() {
+                        p.clearSelection();
+                        $(inputSelector).val('');
+                        $(fromSelector).val('');
+                        $(toSelector).val('');
+                        $(`.quick-date-btn[data-target="${quickTarget}"]`).removeClass('active');
+                    });
+                }
+            });
+
+            if (initFrom && initTo) {
+                picker.setDateRange(initFrom, initTo);
+            }
+
+            return picker;
+        }
+
+        const apptPicker    = initSplitDualPicker('#apptDateRange', '#filterFromDate', '#filterToDate', 'appt');
+        const createdPicker = initSplitDualPicker('#createdDateRange', '#filterCreatedFromDate', '#filterCreatedToDate', 'created');
 
         function syncSameAsPatient($modal) {
             let patientInput = $modal.find('input[name="first-name"]');
@@ -1001,10 +1321,12 @@ $th = function (string $key, string $label) use ($p): string {
                 appt_status: $('#filterStatus').val(),
                 created_by: $('#filterCreatedBy').val(),
                 from_date: $('#filterFromDate').val(),
-                to_date: $('#filterToDate').val()
+                to_date: $('#filterToDate').val(),
+                created_from_date: $('#filterCreatedFromDate').val(),
+                created_to_date: $('#filterCreatedToDate').val()
             });
 
-            $('#customersContainer').addClass('table-loading');
+            setTableLoading(true);
 
             mainTableXhr = $.ajax({
                 url: customersUrl + '?' + query,
@@ -1023,7 +1345,7 @@ $th = function (string $key, string $label) use ($p): string {
                 },
                 complete: function(xhr, status) {
                     if (status !== 'abort') {
-                        $('#customersContainer').removeClass('table-loading');
+                        setTableLoading(false);
                     }
                 }
             });
@@ -1035,32 +1357,50 @@ $th = function (string $key, string $label) use ($p): string {
         });
 
         $('#resetFilterBtn').on('click', function() {
-            $('#filterProvider, #filterStatus, #filterCreatedBy, #filterFromDate, #filterToDate, #customerSearch').val('');
+            $('#filterProvider, #filterStatus, #filterCreatedBy, #customerSearch').val('');
+            $('#apptDateRange, #filterFromDate, #filterToDate').val('');
+            $('#createdDateRange, #filterCreatedFromDate, #filterCreatedToDate').val('');
+            apptPicker.clearSelection();
+            createdPicker.clearSelection();
             $('.quick-date-btn').removeClass('active');
             state.sort_by  = '';
             state.sort_dir = 'DESC';
             loadCustomers(1);
         });
 
-        // Quick Date presets (sirf dates fill karega, Search button click par filter apply hoga)
+        // Quick Date Presets (Appt. Date aur Created Date dono ke liye alag-alag)
         $('.quick-date-btn').on('click', function() {
-            $('.quick-date-btn').removeClass('active');
+            const target = $(this).data('target');
+            const days   = $(this).data('days');
+
+            $(`.quick-date-btn[data-target="${target}"]`).removeClass('active');
             $(this).addClass('active');
-            const days = $(this).data('days');
+
+            const isAppt    = target === 'appt';
+            const $input    = isAppt ? $('#apptDateRange') : $('#createdDateRange');
+            const $from     = isAppt ? $('#filterFromDate') : $('#filterCreatedFromDate');
+            const $to       = isAppt ? $('#filterToDate') : $('#filterCreatedToDate');
+            const pickerObj = isAppt ? apptPicker : createdPicker;
 
             if (days === 'all') {
-                $('#filterFromDate, #filterToDate').val('');
+                pickerObj.clearSelection();
+                $input.val('');
+                $from.val('');
+                $to.val('');
                 return;
             }
-            const today = new Date();
-            const past  = new Date();
-            past.setDate(today.getDate() - Number(days));
-            $('#filterFromDate').val(formatLocalYMD(past));
-            $('#filterToDate').val(formatLocalYMD(today));
-        });
 
-        $('#filterFromDate, #filterToDate').on('change', function() {
-            $('.quick-date-btn').removeClass('active');
+            const end   = new Date();
+            const start = new Date();
+            start.setDate(end.getDate() - Number(days));
+
+            const startYmd = formatYMD(start);
+            const endYmd   = formatYMD(end);
+
+            $from.val(startYmd);
+            $to.val(endYmd);
+            $input.val(formatDisplayDate(start) + ' - ' + formatDisplayDate(end));
+            pickerObj.setDateRange(startYmd, endYmd);
         });
 
         // Pagination click
@@ -1265,7 +1605,6 @@ $th = function (string $key, string $label) use ($p): string {
             }
         });
 
-        // Dropdown input click -> open/close compact table menu
         $(document).on('click', '.picker-trigger', function(e) {
             e.stopPropagation();
             const $dropdown = $(this).closest('.custom-picker-dropdown');
@@ -1295,12 +1634,10 @@ $th = function (string $key, string $label) use ($p): string {
             if (e.key === 'Escape') closePickerDropdown();
         });
 
-        // Show entries change inside dropdown
         $(document).on('change', '.picker-per-page', function() {
             loadPickerCustomers($(this).closest('.custom-picker-dropdown'), 1);
         });
 
-        // Search input: max 10 characters + same value par dobara AJAX hit nahi hoga
         $(document).on('input', '.picker-search-input', function() {
             const $input    = $(this);
             const $dropdown = $input.closest('.custom-picker-dropdown');
@@ -1321,7 +1658,6 @@ $th = function (string $key, string $label) use ($p): string {
             }, 300);
         });
 
-        // Dropdown pagination click
         $(document).on('click', '.picker-page-link', function(e) {
             e.preventDefault();
             e.stopPropagation();
@@ -1329,7 +1665,6 @@ $th = function (string $key, string $label) use ($p): string {
             loadPickerCustomers($(this).closest('.custom-picker-dropdown'), $(this).data('page'));
         });
 
-        // Row click -> fill inputs, update dropdown label & close
         $(document).on('click', '.picker-row', function() {
             const $row      = $(this);
             const $dropdown = $row.closest('.custom-picker-dropdown');

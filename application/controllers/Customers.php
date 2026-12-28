@@ -232,12 +232,20 @@ class Customers extends EA_Controller
         $filter_created_by = trim((string) $this->input->get('created_by'));
         $from_date         = trim((string) $this->input->get('from_date'));
         $to_date           = trim((string) $this->input->get('to_date'));
+        $created_from_date = trim((string) $this->input->get('created_from_date'));
+        $created_to_date   = trim((string) $this->input->get('created_to_date'));
 
         if ($from_date !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $from_date)) {
             $from_date = '';
         }
         if ($to_date !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $to_date)) {
             $to_date = '';
+        }
+        if ($created_from_date !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $created_from_date)) {
+            $created_from_date = '';
+        }
+        if ($created_to_date !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $created_to_date)) {
+            $created_to_date = '';
         }
 
         $sort_map = [
@@ -281,7 +289,6 @@ class Customers extends EA_Controller
                 ->order_by('ea_users.first_name', 'ASC')
                 ->get()
                 ->result_array();
-
         }
 
         // Main query
@@ -332,7 +339,6 @@ class Customers extends EA_Controller
             $this->db->where('ea_appointments.id_users_provider', (int) $filter_provider);
         }
 
-
         if ($filter_status === 'no_appointment') {
             $this->db->where('ea_appointments.id IS NULL', null, false);
         } elseif ($filter_status === 'Cancelled') {
@@ -348,11 +354,20 @@ class Customers extends EA_Controller
             $this->db->where('ea_users.created_by != ea_users.id', null, false);
         }
 
+        // Appointment Date Range Filter
         if ($from_date !== '') {
             $this->db->where('ea_appointments.start_datetime >=', $from_date . ' 00:00:00');
         }
         if ($to_date !== '') {
             $this->db->where('ea_appointments.start_datetime <=', $to_date . ' 23:59:59');
+        }
+
+        // Created Date Range Filter
+        if ($created_from_date !== '') {
+            $this->db->where('ea_users.create_datetime >=', $created_from_date . ' 00:00:00');
+        }
+        if ($created_to_date !== '') {
+            $this->db->where('ea_users.create_datetime <=', $created_to_date . ' 23:59:59');
         }
 
         // Table search condition
@@ -391,12 +406,14 @@ class Customers extends EA_Controller
             'filter_providers' => $filter_providers,
             'filter_creators'  => $filter_creators,
             'filters'          => [
-                'provider_id' => $filter_provider,
-                'appt_status' => $filter_status,
-                'created_by'  => $filter_created_by,
-                'from_date'   => $from_date,
-                'to_date'     => $to_date,
-                'search'      => $search,
+                'provider_id'       => $filter_provider,
+                'appt_status'       => $filter_status,
+                'created_by'        => $filter_created_by,
+                'from_date'         => $from_date,
+                'to_date'           => $to_date,
+                'created_from_date' => $created_from_date,
+                'created_to_date'   => $created_to_date,
+                'search'            => $search,
             ],
             'p'                => [
                 'page'        => $page,
@@ -743,7 +760,7 @@ class Customers extends EA_Controller
                     </div>
                 </div>
 
-                <!-- Dropdown Input (Click par compact paginated table upar/neeche smartly open hoga) -->
+                <!-- Dropdown Input -->
                 <div class="row g-3 mb-3 select-search-container d-none">
                     <div class="col-12">
                         <label class="form-label form-label-custom text-primary fw-bold">Search &amp; Select Customer</label>
@@ -757,7 +774,6 @@ class Customers extends EA_Controller
                             </button>
 
                             <div class="picker-dropdown-menu d-none">
-                                <!-- Toolbar: Left = Show entries, Right = Search (Max 10 chars) -->
                                 <div class="picker-toolbar">
                                     <div class="picker-entries">
                                         <span>Show</span>
@@ -780,7 +796,6 @@ class Customers extends EA_Controller
                                     </div>
                                 </div>
 
-                                <!-- Table (3 columns only) -->
                                 <div class="picker-table-wrap">
                                     <table class="table table-sm table-hover mb-0 picker-table">
                                         <thead>
@@ -800,7 +815,6 @@ class Customers extends EA_Controller
                                     </table>
                                 </div>
 
-                                <!-- Footer: Showing info + Pagination -->
                                 <div class="picker-footer">
                                     <div class="text-muted picker-info">Showing 0 to 0 of 0</div>
                                     <ul class="pagination pagination-sm mb-0 picker-pagination"></ul>
@@ -926,7 +940,6 @@ class Customers extends EA_Controller
             ) {
                 abort(403, 'Forbidden');
             }
-
 
             $user_id = session('user_id');
 
