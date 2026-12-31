@@ -140,11 +140,47 @@
 
     <div class="login-split-card mx-auto">
         <!-- Left Side: Illustration Panel -->
-        <div class="login-illustration-side">
-            <div class="illustration-content">
-                <i class="fas fa-calendar-check fa-2x"></i>
-                <h3>Dr. Sahu<br>Clinic</h3>
-                <p>Book your medical appointments instantly, select your preferred time slots, and manage your visits seamlessly.</p>
+        <div class="login-illustration-side" style="padding: 36px 28px;">
+            <div class="illustration-content" style="max-width: 360px; width: 100%;">
+                <i class="fas fa-calendar-check fa-2x" style="width: 72px; height: 72px; line-height: 72px; margin-bottom: 18px;"></i>
+                <h3 style="margin-bottom: 14px; font-size: clamp(22px, 2.6vw, 30px); white-space: nowrap;">Dr. Sahu Clinic</h3>
+
+                <!-- Before Booking Message -->
+                <div id="left_before_booking">
+                    <p style="font-size: 15.5px; font-weight: 600; opacity: 1; margin-bottom: 8px;">
+                        Request your medical appointment online.
+                    </p>
+                    <p style="font-size: 14px; opacity: 0.92; margin: 0;">
+                        Select your preferred date and time, and let our office coordinate and confirm your visit.
+                    </p>
+                </div>
+
+                <!-- After Booking Message (Shown after successful booking) -->
+                <div id="left_after_booking" style="display: none; background: rgba(0, 40, 100, 0.28); backdrop-filter: blur(6px); border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 14px; padding: 18px 16px; text-align: left; font-size: 13px; line-height: 1.55; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);">
+                    <div style="font-weight: 700; font-size: 14.5px; margin-bottom: 8px; text-align: center;">
+                        Dr. Sahu Clinic – Appointment Request Received!
+                    </div>
+                    <p style="font-size: 13px; opacity: 0.95; margin-bottom: 8px; text-align: left;">
+                        Our office will contact you at your registered phone number for confirmation and pre-visit coordination.
+                    </p>
+                    <p style="font-size: 13px; font-weight: 600; opacity: 1; margin-bottom: 10px; text-align: left;">
+                        Your appointment is confirmed only after approval from our office.
+                    </p>
+                    <div style="border-top: 1px dashed rgba(255, 255, 255, 0.4); padding-top: 10px; font-size: 12.5px;">
+                        <div style="margin-bottom: 6px;">
+                            <strong>For assistance:</strong><br>
+                            <a href="https://wa.me/919718438375" target="_blank" rel="noopener noreferrer" style="color: #ffffff; text-decoration: underline; font-weight: 600;">WhatsApp</a>
+                            /
+                            <a href="tel:+919718438375" style="color: #ffffff; text-decoration: underline; font-weight: 600;">Call: +91 97184 38375</a>
+                        </div>
+                        <div style="opacity: 0.95; margin-bottom: 8px;">
+                            If we miss your call, please leave us a WhatsApp message.
+                        </div>
+                        <div style="font-weight: 700; text-align: right; opacity: 1;">
+                            Office of Dr. Sahu
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -321,7 +357,7 @@
                                       data-bs-toggle="tooltip"
                                       data-bs-placement="top"
                                       data-bs-trigger="hover focus click"
-                                      title="Only 1 appointment is allowed per phone number in 2 weeks. Turn this ON if you are using the same number to book for a 2nd patient (max 2 patients in 2 weeks).">
+                                      title="only one appointment per patient is allowed in two weeks. Turn this ON if booking for another family member from same number.">
                                     <i class="fa-solid fa-circle-info"></i>
                                 </span>
                                 <div class="form-check form-switch">
@@ -820,6 +856,9 @@
                             $('#appointment_main_form').hide();
                             $('#form_header_section').hide();
                             $('#form_error_alert').hide();
+
+                            $('#left_before_booking').hide();
+                            $('#left_after_booking').fadeIn(300);
 
                             let providerName = $('#id_users_provider option:selected').text().trim();
                             let contactName = isDifferentContact ? contactNameVal : patientName;
