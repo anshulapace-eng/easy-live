@@ -148,6 +148,81 @@ class Home extends EA_Controller
         $this->load->view('pages/appointment_form', $data);
     }
 
+    public function frontend($path = 'index.html', ...$subpath)
+    {
+        if (!empty($subpath)) {
+            $path = implode('/', array_merge([$path], $subpath));
+        }
+
+        if (!preg_match('/\A(?:[a-z0-9-]+\.html|assets\/(?:css\/styles\.css|js\/main\.js))\z/', $path)) {
+            show_404();
+            return;
+        }
+
+        $content_types = [
+            'html' => 'text/html',
+            'css' => 'text/css',
+            'js' => 'application/javascript',
+        ];
+
+        $extension = pathinfo($path, PATHINFO_EXTENSION);
+        $file_path = FCPATH . 'frontend/' . $path;
+
+        if (!is_file($file_path)) {
+            show_404();
+            return;
+        }
+
+        $content = file_get_contents($file_path);
+
+        if ($content === false) {
+            show_error('Unable to load the frontend page.', 500);
+            return;
+        }
+
+        $this->output->set_content_type($content_types[$extension], 'utf-8')->set_output($content);
+    }
+
+    public function appointment_request()
+    {
+        redirect(base_url('appointment-request'));
+    }
+
+    public function redirect_frontend($path = 'index.html', ...$subpath)
+    {
+        if (!empty($subpath)) {
+            $path = implode('/', array_merge([$path], $subpath));
+        }
+
+        $redirects = [
+            'index.html' => '',
+            'appointments.html' => 'appointment-request',
+            'appointment-confirmation.html' => 'appointment-confirmation',
+            'about.html' => 'about',
+            'about-drsahu.html' => 'about-drsahu',
+            'locations.html' => 'locations',
+            'location-gk1.html' => 'location-gk1',
+            'online-consultation.html' => 'online-consultation',
+            'online-consultation-manual.html' => 'online-consultation-manual',
+            'enquiries.html' => 'enquiries',
+            'disclaimer.html' => 'disclaimer',
+            'assets/css/styles.css' => 'assets/css/styles.css',
+            'assets/js/main.js' => 'assets/js/main.js',
+        ];
+
+        if (!isset($redirects[$path])) {
+            show_404();
+            return;
+        }
+
+        if ($path === 'index.html') {
+            redirect(base_url());
+            return;
+        }
+
+        redirect(base_url($redirects[$path]));
+    }
+
     public function search_customer_ajax()
     {
         $phone = $this->input->get('phone');

@@ -51,8 +51,20 @@
 
 require_once __DIR__ . '/../helpers/routes_helper.php';
 
-$route['default_controller'] = 'home';
+$route['default_controller'] = 'home/frontend';
 // $route['default_controller'] = 'booking';
+
+$route['admin'] = 'calendar';
+$route['admin/appointment-request'] = 'home/appointment_request';
+$route['admin/(.+)'] = '$1';
+
+$route['appointment-request'] = 'home/index';
+$route['home'] = 'home/index';
+$route['appointments'] = 'home/appointment_request';
+$route['assets/(.+)'] = 'home/frontend/assets/$1';
+$route['frontend'] = 'home/redirect_frontend/index.html';
+$route['frontend/(.+)'] = 'home/redirect_frontend/$1';
+$route['([a-z0-9-]+)\.html'] = 'home/redirect_frontend/$1.html';
 
 $route['404_override'] = '';
 
@@ -203,6 +215,8 @@ $route['api/v1/settings/(:any)']['get'] = 'api/v1/settings_api_v1/show/$1';
 $route['api/v1/settings/(:any)']['put'] = 'api/v1/settings_api_v1/update/$1';
 
 $route['api/v1/availabilities']['get'] = 'api/v1/availabilities_api_v1/get';
+
+$route['([a-z0-9-]+)'] = 'home/frontend/$1.html';
 
 /*
 | -------------------------------------------------------------------------

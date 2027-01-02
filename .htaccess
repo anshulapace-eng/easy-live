@@ -1,0 +1,16 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+    RewriteCond %{REQUEST_URI} !/admin(?:/|$)
+    RewriteCond %{REQUEST_URI} ^(.*/)(account|admins|altcha_settings|anshul|api_settings|blocked_periods|booking|booking_cancellation|booking_confirmation|booking_settings|business_settings|caldav|calendar|calendar_old|captcha|consents|console|customers|dashboard|databasebackup|general_settings|google|google_analytics_settings|google_calendar_settings|home_old|installation|integrations|jitsi_settings|ldap_settings|legal_settings|localization|login|logout|matomo_analytics_settings|privacy|providers|recovery|secretaries|service_categories|services|test|unavailabilities|update|user|webhooks|whatsapp|working_plan_exceptions)(/.*)?$
+    RewriteRule ^.*$ %1admin/%2%3 [R=301,L,QSA]
+    RewriteCond %{REQUEST_URI} ^(.*/)(frontend/?|frontend/index\.html)$
+    RewriteRule ^frontend/?(index\.html)?$ %1 [R=301,L]
+    RewriteCond %{REQUEST_URI} ^(.*/)(frontend/)([a-z0-9-]+)\.html$
+    RewriteRule ^frontend/[a-z0-9-]+\.html$ %1%3 [R=301,L]
+    RewriteCond %{REQUEST_URI} ^(.*/)(frontend/)(assets/.+)$
+    RewriteRule ^frontend/(assets/.+)$ %1%3 [R=301,L]
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(.*)$ index.php/$1 [L,QSA]
+</IfModule>

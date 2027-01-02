@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Appointment Request Received — Dr. Sahu Endocrinology</title>
+  <meta name="description" content="Appointment request confirmation page for Dr. Sahu Endocrinology." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Libre+Baskerville:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+
+  <main class="confirmation-page-bg">
+    <div class="container">
+      <article class="confirmation-sheet" id="confirmationSheet">
+        <!-- Card Top Header (exact match to PDF page 4) -->
+        <div class="confirm-sheet-header">
+          <a href="index.html">
+            <div class="confirm-brand-name">Dr. Sahu</div>
+            <div class="confirm-brand-sub">Endocrinology</div>
+          </a>
+
+          <div class="confirm-header-contacts">
+            <a href="https://wa.me/919718438375" target="_blank" rel="noopener" class="confirm-mini-contact">
+              <span class="circle-badge wa">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+              </span>
+              <span><strong>WhatsApp</strong>+91-9718-438-375</span>
+            </a>
+
+            <a href="tel:+919718438375" class="confirm-mini-contact">
+              <span class="circle-badge mob">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2.5" width="10" height="19" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18" stroke-width="2.4"/></svg>
+              </span>
+              <span><strong>Mobile</strong>+91-9718-438-375</span>
+            </a>
+
+            <a href="tel:+911142657777" class="confirm-mini-contact">
+              <span class="circle-badge land">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              </span>
+              <span><strong>landline</strong>+91-11-4265-7777</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Checkmark + Title -->
+        <div class="confirm-hero">
+          <div class="confirm-check-circle" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+          </div>
+          <h1>APPOINTMENT REQUEST RECEIVED</h1>
+          <p>Thank you for scheduling an appointment.</p>
+        </div>
+
+        <div class="dot-divider" aria-hidden="true"><span></span></div>
+
+        <!-- Body -->
+        <div class="confirm-body">
+          <!-- Appointment Details Card -->
+          <section class="details-card" aria-label="Appointment details">
+            <div class="details-card-header">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><line x1="8" y1="2.5" x2="8" y2="6"/><line x1="16" y1="2.5" x2="16" y2="6"/><line x1="3" y1="9.5" x2="21" y2="9.5"/></svg>
+              Appointment Details
+            </div>
+
+            <div class="details-row">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4.2 4.2 0 1 0-4.2-4.2A4.2 4.2 0 0 0 12 12zm0 2c-4.1 0-7.5 2.1-7.5 4.7V20h15v-1.3c0-2.6-3.4-4.7-7.5-4.7z"/></svg>
+              <span class="details-label">Patient Name</span>
+              <span class="details-value" id="cfName">John Doe</span>
+            </div>
+
+            <div class="details-row">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.2 15.2 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.24 11.4 11.4 0 0 0 3.6.58 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11.4 11.4 0 0 0 .58 3.6 1 1 0 0 1-.25 1z"/></svg>
+              <span class="details-label">Mobile Number</span>
+              <span class="details-value" id="cfMobile">+91 XXXXX XXXXX</span>
+            </div>
+
+            <div class="details-row">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4.2-8 5-8-5V6l8 5 8-5z"/></svg>
+              <span class="details-label">Email</span>
+              <span class="details-value" id="cfEmail">john.doe@email.com</span>
+            </div>
+
+            <div class="details-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><line x1="8" y1="2.5" x2="8" y2="6"/><line x1="16" y1="2.5" x2="16" y2="6"/><line x1="3" y1="9.5" x2="21" y2="9.5"/><rect x="7" y="13" width="2.2" height="2.2" fill="currentColor" stroke="none"/><rect x="11" y="13" width="2.2" height="2.2" fill="currentColor" stroke="none"/></svg>
+              <span class="details-label">Appointment Date</span>
+              <span class="details-value" id="cfDate">12 June 2026 (Thursday)</span>
+            </div>
+
+            <div class="details-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+              <span class="details-label">Appointment Time</span>
+              <span class="details-value" id="cfTime">11:15 AM</span>
+            </div>
+
+            <div class="details-row">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 14.5 9 2.5 2.5 0 0 1 12 11.5z"/></svg>
+              <span class="details-label">Consultation Location</span>
+              <span class="details-value" id="cfLocation">GK-1, New Delhi</span>
+            </div>
+          </section>
+
+          <!-- Next Steps -->
+          <div class="callout-box is-next">
+            <div class="callout-icon-lg green" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            </div>
+            <div>
+              <h3>Next Steps</h3>
+              <p>The office will contact you on the mobile number provided regarding appointment details, directions, and any medical records required before consultation.</p>
+            </div>
+          </div>
+
+          <!-- Rescheduling -->
+          <div class="callout-box is-reschedule">
+            <div class="callout-icon-lg blue" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><rect x="3" y="4" width="18" height="17" rx="2"/><line x1="8" y1="2.5" x2="8" y2="6"/><line x1="16" y1="2.5" x2="16" y2="6"/><line x1="3" y1="9.5" x2="21" y2="9.5"/><path d="M8 14h2M14 14h2M8 17h2M14 17h2"/></svg>
+            </div>
+            <div>
+              <h3>Rescheduling</h3>
+              <p>If you need to reschedule your appointment, please contact the office as early as possible. Rescheduling is subject to availability.</p>
+            </div>
+          </div>
+
+          <!-- Important -->
+          <div class="callout-box is-important">
+            <div class="callout-icon-lg amber" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L1 21h22L12 2zm1 15h-2v-2h2v2zm0-4h-2V9h2v4z"/></svg>
+            </div>
+            <div>
+              <h3>Important</h3>
+              <p>Please ensure that the mobile number submitted is correct and accessible. If we are unable to communicate with you using the mobile number provided, the appointment may be cancelled.</p>
+              <p>If any information submitted is incorrect, please contact the office promptly.</p>
+            </div>
+          </div>
+
+          <!-- Office Contact -->
+          <div class="office-contact-box">
+            <h3>Office Contact</h3>
+            <div class="office-contact-grid">
+              <a href="https://wa.me/919718438375" target="_blank" rel="noopener" class="office-contact-item">
+                <span class="circle-badge wa">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                </span>
+                <span><strong>WhatsApp</strong>+91-9718-438-375</span>
+              </a>
+              <a href="tel:+919718438375" class="office-contact-item">
+                <span class="circle-badge mob">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2.5" width="10" height="19" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18" stroke-width="2.4"/></svg>
+                </span>
+                <span><strong>Mobile</strong>+91-9718-438-375</span>
+              </a>
+              <a href="tel:+911142657777" class="office-contact-item">
+                <span class="circle-badge land">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                </span>
+                <span><strong>Landline</strong>+91-11-4265-7777</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="confirm-actions">
+            <button type="button" class="btn btn-outline" id="btnPrintPage">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              Print This Page
+            </button>
+            <button type="button" class="btn btn-outline" id="btnSavePdf">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15h6M9 18h4"/></svg>
+              Save as PDF
+            </button>
+            <a href="index.html" class="btn btn-primary">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 8h-3v10h-5v-6h-2v6H6V11H3l9-8z"/></svg>
+              Return to Home
+            </a>
+          </div>
+        </div>
+
+        <!-- Bottom Sheet Footer -->
+        <div class="confirm-sheet-footer">
+          <a href="index.html">
+            <div class="confirm-brand-name" style="font-size:1.25rem;">Dr. Sahu</div>
+            <div class="confirm-brand-sub" style="font-size:0.58rem;">Endocrinology</div>
+          </a>
+
+          <div class="confirm-footer-links">
+            <a href="appointments.html">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="17" rx="2"/><line x1="8" y1="2.5" x2="8" y2="6"/><line x1="16" y1="2.5" x2="16" y2="6"/><line x1="3" y1="9.5" x2="21" y2="9.5"/></svg>
+              Appointments
+            </a>
+            <a href="enquiries.html">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17" stroke-width="2.3"/></svg>
+              Enquiries
+            </a>
+          </div>
+
+          <div class="confirm-footer-right">
+            <div class="confirm-footer-icons">
+              <span class="circle-badge wa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span>
+              <span class="circle-badge mob"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2.5" width="10" height="19" rx="2"/></svg></span>
+              <span class="circle-badge land"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>
+              <span>WhatsApp | Mobile | Landline</span>
+            </div>
+            <div>Mon–Sat, 10 AM–5 PM</div>
+          </div>
+        </div>
+
+        <div class="confirm-copyright">
+          &copy; 2024 Dr. Sahu. All rights reserved. &nbsp;|&nbsp; <a href="disclaimer.html">Disclaimer</a>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

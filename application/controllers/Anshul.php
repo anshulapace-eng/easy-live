@@ -114,7 +114,7 @@ class Anshul extends EA_Controller
         method('get');
 
         session([
-            'dest_url' => site_url('calendar/index' . (!empty($appointment_hash) ? '/' . $appointment_hash : '')),
+            'dest_url' => site_url('calendar' . (!empty($appointment_hash) ? '/' . $appointment_hash : '')),
         ]);
 
         $user_id = session('user_id');

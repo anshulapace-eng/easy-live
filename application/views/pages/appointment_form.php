@@ -9,6 +9,10 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- International Telephone Input CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@24.5.0/build/css/intlTelInput.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Libre+Baskerville:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="<?= base_url('assets/css/styles.css'); ?>">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
         body { background: #f8fafc; min-height: 100vh; display: flex; align-items: center; justify-content: center; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; margin: 0; }
@@ -134,10 +138,112 @@
             .login-form-side { padding: 26px 18px; max-height: none; }
         }
     </style>
+    <style>
+        body.appointment-request-page {
+            align-items: stretch;
+            justify-content: flex-start;
+            flex-direction: column;
+            background: var(--bg-page);
+            color: var(--text-body);
+        }
+
+        .appointment-page-main {
+            flex: 1;
+            width: 100%;
+            padding: 24px;
+        }
+
+        .appointment-request-page .login-split-card {
+            max-width: var(--container-max);
+            margin: 12px auto;
+            border-color: var(--border-card);
+            box-shadow: var(--shadow-md);
+        }
+
+        .appointment-request-page .login-illustration-side {
+            background: linear-gradient(135deg, var(--green-900), var(--green-700));
+        }
+
+        .appointment-request-page .login-form-side {
+            max-height: none;
+            overflow: visible;
+        }
+
+        .appointment-request-page .form-header h4 {
+            color: var(--green-900);
+            font-family: var(--font-serif);
+            font-size: 1.45rem;
+            font-weight: 700;
+        }
+
+        .appointment-request-page .form-header .badge-tag {
+            background: var(--green-100);
+            color: var(--green-900);
+        }
+
+        .appointment-request-page .form-control:focus,
+        .appointment-request-page .form-select:focus,
+        .appointment-request-page .iti__tel-input:focus {
+            border-color: var(--green-700);
+            box-shadow: 0 0 0 4px rgba(28, 98, 64, 0.12);
+        }
+
+        .appointment-request-page .input-group:focus-within .input-group-text,
+        .appointment-request-page .text-primary {
+            color: var(--green-800) !important;
+        }
+
+        .appointment-request-page .btn-submit {
+            background: var(--green-900);
+            box-shadow: 0 4px 14px rgba(6, 53, 31, 0.24);
+        }
+
+        .appointment-request-page .btn-submit:hover {
+            background: var(--green-800);
+            box-shadow: 0 6px 20px rgba(6, 53, 31, 0.3);
+        }
+
+        .appointment-request-page .contact-pill-call {
+            background: var(--green-50);
+            color: var(--green-900);
+            border-color: var(--green-100);
+        }
+
+        .appointment-request-page .another-patient-bar {
+            background: var(--bg-soft);
+        }
+
+        .appointment-request-page .another-patient-bar:has(input:checked) {
+            background: var(--green-100);
+        }
+
+        .appointment-request-page .form-check-input:checked,
+        .appointment-request-page .form-check-input:checked + .custom-radio-card {
+            background-color: var(--green-800);
+            border-color: var(--green-800);
+        }
+
+        .appointment-request-page .form-check-input:checked + .custom-radio-card {
+            background: var(--green-50);
+            box-shadow: 0 0 0 3px rgba(28, 98, 64, 0.1);
+        }
+
+        @media (max-width: 768px) {
+            .appointment-page-main {
+                padding: 14px;
+            }
+
+            .appointment-request-page .login-split-card {
+                margin: 8px auto;
+            }
+        }
+    </style>
 </head>
 
-<body>
+<body class="appointment-request-page">
+    <?php $this->load->view('pages/frontend/partials/appointment_header'); ?>
 
+    <main class="appointment-page-main">
     <div class="login-split-card mx-auto">
         <!-- Left Side: Illustration Panel -->
         <div class="login-illustration-side" style="padding: 36px 28px;">
@@ -156,7 +262,7 @@
                 </div>
 
                 <!-- After Booking Message (Shown after successful booking) -->
-                <div id="left_after_booking" style="display: none; background: rgba(0, 40, 100, 0.28); backdrop-filter: blur(6px); border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 14px; padding: 18px 16px; text-align: left; font-size: 13px; line-height: 1.55; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);">
+                <div id="left_after_booking" style="display: none; background: rgba(5, 40, 23, 0.28); backdrop-filter: blur(6px); border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 14px; padding: 18px 16px; text-align: left; font-size: 13px; line-height: 1.55; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);">
                     <div style="font-weight: 700; font-size: 14.5px; margin-bottom: 8px; text-align: center;">
                         Dr. Sahu Clinic – Appointment Request Received!
                     </div>
@@ -289,7 +395,7 @@
             </div>
 
             <!-- Form Start -->
-            <form id="appointment_main_form" action="<?= site_url('home/submit_appointment'); ?>" method="POST">
+            <form id="appointment_main_form" action="<?= base_url('home/submit_appointment'); ?>" method="POST">
                 <input type="hidden" name="csrf_token" value="<?= vars('csrf_token'); ?>">
                 <input type="hidden" name="customer_type" id="customer_type" value="new">
                 <input type="hidden" name="phone" id="full_international_phone">
@@ -472,6 +578,9 @@
 
         </div>
     </div>
+    </main>
+
+    <?php $this->load->view('pages/frontend/partials/appointment_footer'); ?>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
@@ -694,7 +803,7 @@
                 let query = $(this).val().trim();
                 if (query.length > 1 && query.length <= 15) {
                     $.ajax({
-                        url: '<?= site_url("home/search_customer_ajax"); ?>',
+                        url: '<?= base_url("home/search_customer_ajax"); ?>',
                         type: 'GET',
                         data: { phone: query },
                         dataType: 'json',
@@ -780,7 +889,7 @@
                 timeslot.html('<option value="" disabled selected>Loading slots...</option>');
 
                 $.ajax({
-                    url: "<?= site_url('home') ?>",
+                    url: "<?= base_url('home') ?>",
                     type: "GET",
                     data: { date: selectdate },
                     dataType: 'json',
@@ -969,5 +1078,6 @@ $('#download_pdf_btn').on('click', function() {
         });
     </script>
 
+    <script src="<?= base_url('assets/js/main.js'); ?>"></script>
 </body>
 </html>

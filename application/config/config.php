@@ -42,7 +42,7 @@ $config['base_url'] = rtrim(!is_cli() ? $protocol . $domain . $request_uri : Con
 | variable so that it is blank.
 |
 */
-$config['index_page'] = 'index.php';
+$config['index_page'] = 'admin';
 
 /*
 |--------------------------------------------------------------------------
